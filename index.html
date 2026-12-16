@@ -1,0 +1,2649 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IC Dalat Lesson Studio V2 (Since 2013) — Trình tạo Giáo án 4E & Slide Linh hoạt 45p/90p</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- FontAwesome Free -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <!-- Supabase JS v2 (Kết nối Kho Bài giảng 2 Ngăn Độc lập) -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: { sans: ['Inter', 'sans-serif'] }
+                }
+            }
+        };
+    </script>
+    <style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8fafc; }
+        .fade-in { animation: fadeIn 0.2s ease-out; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+
+        @media print {
+            body * { visibility: hidden; }
+            #printable-lesson-plan, #printable-lesson-plan * { visibility: visible; }
+            #printable-lesson-plan {
+                position: absolute; left: 0; top: 0; width: 100%;
+                box-shadow: none !important; border: none !important; padding: 16px !important;
+            }
+            .no-print { display: none !important; }
+        }
+
+        .present-fullscreen {
+            position: fixed !important;
+            inset: 0 !important;
+            z-index: 80 !important;
+            border-radius: 0 !important;
+            max-height: 100vh !important;
+            overflow-y: auto !important;
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-indigo-100 selection:text-indigo-700 min-h-screen flex flex-col">
+
+    <!-- ================= TOP HEADER ================= -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 no-print">
+        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-indigo-600 via-violet-600 to-emerald-500 text-white font-black text-sm flex items-center justify-center shadow-sm shrink-0">
+                    IC
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h1 class="font-extrabold text-slate-900 text-sm sm:text-base tracking-tight truncate">IC Dalat Lesson Studio</h1>
+                        <span class="hidden sm:inline-block px-2 py-0.5 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-800 border border-emerald-200">V2 • 45p &amp; 90p</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500 font-medium truncate">Giáo án 4E &amp; Slide Linh hoạt • Tự thêm Hoạt động &amp; Kiểm soát Quỹ giờ</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Nút Đăng nhập / Tài khoản Cloud Supabase -->
+                <button type="button" id="btn-cloud-auth" onclick="openCloudAuthModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                    <i class="fa-solid fa-cloud"></i>
+                    <span id="cloud-auth-label">Đăng nhập GV</span>
+                </button>
+                <button type="button" id="btn-cloud-library" onclick="openCloudLibraryModal()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-amber-800 bg-amber-50 hover:bg-amber-100 border border-amber-200 transition-colors">
+                    <i class="fa-solid fa-cloud-arrow-down"></i>
+                    <span class="hidden sm:inline">Kho Cloud</span>
+                </button>
+                <button type="button" id="btn-cloud-save" onclick="saveCurrentLessonToCloud()" class="hidden inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-white bg-emerald-600 hover:bg-emerald-700 shadow-sm transition-colors">
+                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                    <span class="hidden md:inline">Lưu Cloud</span>
+                </button>
+                <button type="button" onclick="openSavedLibraryModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    <i class="fa-solid fa-folder-open text-amber-600"></i>
+                    <span class="hidden sm:inline">Kho máy</span>
+                    <span id="saved-count-badge" class="px-1.5 py-0.5 rounded-md bg-white text-[10px] font-black text-slate-700">0</span>
+                </button>
+                <button type="button" onclick="saveCurrentLessonToLibrary()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 transition-colors">
+                    <i class="fa-solid fa-floppy-disk"></i>
+                    <span class="hidden md:inline">Lưu bài</span>
+                </button>
+                <button type="button" onclick="openJsonImportModal()" class="hidden lg:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition-colors">
+                    <i class="fa-solid fa-file-import text-indigo-600"></i>
+                    <span>Nạp JSON</span>
+                </button>
+                <button type="button" onclick="copyAiMasterPrompt()" class="hidden xl:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 transition-colors">
+                    <i class="fa-solid fa-robot"></i>
+                    <span>Copy Prompt AI</span>
+                </button>
+                <button type="button" onclick="togglePresentMode()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm transition-all">
+                    <i class="fa-solid fa-tv"></i>
+                    <span>Trình chiếu</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= MAIN WORKSPACE (2 COLUMNS) ================= -->
+    <main class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-5 sm:py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- =======================================================
+             LEFT COLUMN (5 COLS): NHẬP ĐỀ CƯƠNG & THIẾT LẬP LỚP
+             ======================================================= -->
+        <section class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 space-y-5 no-print">
+            <div>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider bg-indigo-50 text-indigo-700 border border-indigo-200">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i> Bước 1: Chọn Chương trình &amp; Đề cương
+                </span>
+                <h2 class="text-lg font-extrabold text-slate-900 mt-1.5">Thiết lập Bài giảng Chuẩn IC Dalat</h2>
+                <p class="text-xs text-slate-500 mt-0.5">Chọn <strong>45 phút (8 slide)</strong> hoặc <strong>90 phút (12 slide đủ 2 tiết)</strong>, sau đó tự thêm hoạt động tùy ý ở cột bên phải.</p>
+            </div>
+
+            <!-- 8 Program Category Pills -->
+            <div class="space-y-2">
+                <label class="block text-xs font-bold text-slate-700">1. Chọn Chương trình / Lớp chuyên biệt:</label>
+                <div id="program-selector-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2"></div>
+            </div>
+
+            <!-- Form Inputs -->
+            <form id="lesson-generator-form" onsubmit="handleGenerateLesson(event)" class="space-y-4 pt-2 border-t border-slate-100">
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label for="inp-topic" class="block text-xs font-bold text-slate-700 mb-1">Chủ đề / Tên bài học (Unit) *</label>
+                        <input type="text" id="inp-topic" required class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 font-medium">
+                    </div>
+                    <div>
+                        <label for="inp-duration" class="block text-xs font-bold text-slate-700 mb-1">Thời lượng *</label>
+                        <select id="inp-duration" onchange="generateLessonFromForm(false)" class="w-full px-3 py-2 text-sm border border-indigo-200 bg-indigo-50/50 text-indigo-900 rounded-xl focus:outline-none focus:border-indigo-500 font-bold">
+                            <option value="45">1 tiết (45 phút)</option>
+                            <option value="90" selected>2 tiết (90 phút)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="inp-target" class="block text-xs font-bold text-slate-700 mb-1">Mục tiêu / Band điểm / Bộ SGK</label>
+                        <input type="text" id="inp-target" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label for="inp-focus" class="block text-xs font-bold text-slate-700 mb-1">Kỹ năng trọng tâm</label>
+                        <input type="text" id="inp-focus" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                </div>
+
+                <!-- Gắn nhãn Lớp học để mở đúng bài trong 1 giây trên Phòng học Live -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label for="inp-class-tag" class="block text-xs font-bold text-slate-700 mb-1">Gắn nhãn Lớp dạy (tùy chọn)</label>
+                        <input type="text" id="inp-class-tag" placeholder="VD: SP4-12, Kids A1, IELTS 6.5" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div id="director-visibility-wrap" class="hidden">
+                        <label for="inp-cloud-visibility" class="block text-xs font-bold text-amber-800 mb-1">Ngăn lưu Cloud (Giám đốc)</label>
+                        <select id="inp-cloud-visibility" class="w-full px-3 py-2 text-xs font-bold border border-amber-300 bg-amber-50 text-amber-900 rounded-xl focus:outline-none">
+                            <option value="private">👤 Riêng của tôi (Private)</option>
+                            <option value="official">🌟 Kho chuẩn IC Dalat (Official)</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    <span>Sinh lại Giáo án 4E &amp; Bộ Slide Chuẩn</span>
+                </button>
+            </form>
+        </section>
+
+        <!-- =======================================================
+             RIGHT COLUMN (7 COLS): QUỸ THỜI GIAN + THÊM HOẠT ĐỘNG + SLIDE PLAYER
+             ======================================================= -->
+        <section id="studio-output-shell" class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/80 shadow-sm overflow-hidden flex flex-col">
+            <!-- Output Workspace Tabs -->
+            <div class="px-4 sm:px-6 py-3.5 bg-slate-900 text-white flex flex-wrap items-center justify-between gap-3 no-print">
+                <div class="inline-flex bg-slate-800 p-1 rounded-2xl gap-1">
+                    <button type="button" onclick="switchOutputTab('slides')" data-out-tab="slides" class="out-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">
+                        <i class="fa-solid fa-chalkboard mr-1.5"></i>Slide &amp; Hoạt động
+                    </button>
+                    <button type="button" onclick="switchOutputTab('plan')" data-out-tab="plan" class="out-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">
+                        <i class="fa-solid fa-file-lines mr-1.5"></i>Giáo án 4E (PDF)
+                    </button>
+                    <button type="button" onclick="switchOutputTab('export')" data-out-tab="export" class="out-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all">
+                        <i class="fa-solid fa-share-nodes mr-1.5"></i>Zalo &amp; JSON
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="openAddActivityModal()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold shadow-sm transition-all">
+                        <i class="fa-solid fa-plus"></i>
+                        <span>Thêm hoạt động</span>
+                    </button>
+                    <button type="button" id="btn-exit-present" onclick="togglePresentMode()" class="hidden px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">
+                        <i class="fa-solid fa-compress mr-1"></i>Thoát
+                    </button>
+                </div>
+            </div>
+
+            <!-- TIME BUDGET METER & SLIDE TIMELINE STRIP -->
+            <div id="time-budget-bar" class="px-4 sm:px-6 py-3 bg-slate-50 border-b border-slate-200/80 space-y-2 no-print">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <div class="flex items-center gap-2">
+                        <span class="font-extrabold text-slate-800"><i class="fa-solid fa-gauge-high text-indigo-600 mr-1"></i>Quỹ thời gian buổi học:</span>
+                        <span id="budget-status-pill" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold"></span>
+                    </div>
+                    <span id="budget-slide-count" class="text-[11px] font-bold text-slate-500"></span>
+                </div>
+                <div class="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="budget-progress-fill" class="h-full rounded-full transition-all duration-300" style="width: 100%"></div>
+                </div>
+            </div>
+
+            <!-- TAB 1: INTERACTIVE DYNAMIC SLIDE PLAYER -->
+            <div id="out-panel-slides" class="p-4 sm:p-6 flex-1 flex flex-col justify-between space-y-4">
+                <!-- Active Slide Toolbar: Stage tag + Adjust minutes + Move/Delete + Timer -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100">
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <span id="slide-stage-tag" class="px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-extrabold"></span>
+                        <!-- Inline Minutes Adjuster -->
+                        <div class="inline-flex items-center gap-1 bg-slate-100 border border-slate-200 rounded-lg px-1.5 py-0.5 text-[11px] font-bold text-slate-700 no-print" title="Điều chỉnh thời lượng Slide này">
+                            <button type="button" onclick="adjustCurrentSlideMinutes(-1)" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center">-</button>
+                            <span id="slide-time-tag" class="px-1 font-mono text-indigo-700">10p</span>
+                            <button type="button" onclick="adjustCurrentSlideMinutes(1)" class="w-5 h-5 rounded hover:bg-slate-200 flex items-center justify-center">+</button>
+                        </div>
+                        <!-- Reorder & Delete Slide Controls -->
+                        <div class="inline-flex items-center gap-1 no-print">
+                            <button type="button" onclick="moveCurrentSlide(-1)" title="Chuyển lên trước" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] flex items-center justify-center"><i class="fa-solid fa-arrow-left"></i></button>
+                            <button type="button" onclick="moveCurrentSlide(1)" title="Chuyển ra sau" class="w-6 h-6 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 text-[10px] flex items-center justify-center"><i class="fa-solid fa-arrow-right"></i></button>
+                            <button type="button" onclick="deleteCurrentSlide()" title="Xóa slide này" class="w-6 h-6 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 text-[10px] flex items-center justify-center"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+
+                    <div class="flex items-center gap-1.5 flex-wrap">
+                        <!-- Built-in Class Timer with Quick Presets -->
+                        <div class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-100 border border-slate-200 text-xs">
+                            <i class="fa-regular fa-clock text-indigo-600"></i>
+                            <span id="studio-timer-display" class="font-mono font-black text-slate-800 w-11 text-center">01:00</span>
+                            <button type="button" id="studio-timer-btn" onclick="toggleStudioTimer()" class="px-2 py-0.5 rounded-md bg-indigo-600 hover:bg-indigo-700 text-white text-[10px] font-bold">Chạy</button>
+                            <button type="button" onclick="resetStudioTimer(30)" class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-[10px] font-bold text-slate-600">30s</button>
+                            <button type="button" onclick="resetStudioTimer(60)" class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-[10px] font-bold text-slate-600">1p</button>
+                            <button type="button" onclick="resetStudioTimer(120)" class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-[10px] font-bold text-slate-600">2p</button>
+                            <button type="button" onclick="resetStudioTimer(300)" class="px-1.5 py-0.5 rounded bg-white hover:bg-indigo-50 text-[10px] font-bold text-slate-600">5p</button>
+                        </div>
+                        <button type="button" onclick="toggleTeacherCue()" id="btn-toggle-cue" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold border border-indigo-200 bg-indigo-50 text-indigo-700">
+                            <i class="fa-solid fa-chalkboard-user mr-1"></i>Ẩn gợi ý GV
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Teacher Script Cue Banner -->
+                <div id="slide-teacher-cue" class="px-4 py-2.5 rounded-2xl bg-amber-50/80 border border-amber-200 text-xs text-amber-950 flex items-start gap-2.5">
+                    <i class="fa-solid fa-lightbulb text-amber-500 mt-0.5 shrink-0"></i>
+                    <span id="slide-teacher-cue-text"></span>
+                </div>
+
+                <!-- Main Slide Canvas -->
+                <div id="slide-stage-body" class="flex-1 min-h-[370px] flex flex-col justify-center fade-in"></div>
+
+                <!-- Slide Bottom Navigation + Quick "+ Thêm hoạt động" -->
+                <div class="pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
+                    <button type="button" id="btn-prev-slide" onclick="prevSlide()" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 disabled:opacity-40 text-slate-700 text-xs font-bold transition-all">
+                        <i class="fa-solid fa-chevron-left mr-1"></i>Trước
+                    </button>
+                    <div id="slide-dots-bar" class="flex items-center gap-1.5 flex-wrap justify-center"></div>
+                    <div class="flex items-center gap-2">
+                        <button type="button" onclick="openAddActivityModal()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 text-emerald-800 text-xs font-extrabold transition-all no-print" title="Chèn thêm hoạt động ngay sau slide này">
+                            <i class="fa-solid fa-plus mr-1"></i>Hoạt động
+                        </button>
+                        <button type="button" id="btn-next-slide" onclick="nextSlide()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:opacity-40 text-white text-xs font-bold transition-all">
+                            Tiếp<i class="fa-solid fa-chevron-right ml-1"></i>
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TAB 2: PRINTABLE 4E LESSON PLAN -->
+            <div id="out-panel-plan" class="hidden p-5 sm:p-6 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 no-print">
+                    <p class="text-xs text-slate-500">Tự động cập nhật theo đúng danh sách Slide &amp; Hoạt động bạn đã chỉnh sửa (sẵn sàng in PDF).</p>
+                    <button type="button" onclick="window.print()" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold shadow-sm">
+                        <i class="fa-solid fa-print"></i>In / Lưu PDF Giáo án
+                    </button>
+                </div>
+                <div id="printable-lesson-plan" class="space-y-5 text-xs sm:text-sm"></div>
+            </div>
+
+            <!-- TAB 3: ZALO REPORT & JSON EXPORT -->
+            <div id="out-panel-export" class="hidden p-5 sm:p-6 space-y-5">
+                <div class="p-4 sm:p-5 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <h3 class="font-extrabold text-indigo-950 text-sm"><i class="fa-solid fa-paper-plane text-indigo-600 mr-1.5"></i>Mẫu Báo cáo Zalo sau buổi học</h3>
+                        <button type="button" onclick="copyZaloSummary()" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm">
+                            <i class="fa-regular fa-copy mr-1"></i>Copy gửi Zalo
+                        </button>
+                    </div>
+                    <textarea id="export-zalo-text" rows="8" class="w-full p-3.5 text-xs border border-indigo-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                </div>
+
+                <div class="p-4 sm:p-5 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h3 class="font-extrabold text-slate-900 text-sm"><i class="fa-solid fa-code text-emerald-600 mr-1.5"></i>Dữ liệu Bài giảng (JSON V2 — Gồm cả Hoạt động tự thêm)</h3>
+                            <p class="text-[11px] text-slate-500">Gửi cho giáo viên khác hoặc lưu vào Kho học liệu IC Dalat.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="copyLessonJson()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold">Copy JSON</button>
+                            <button type="button" onclick="downloadLessonJson()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Tải .json</button>
+                        </div>
+                    </div>
+                    <pre id="export-json-code" class="p-3.5 rounded-xl bg-slate-900 text-emerald-300 text-[11px] font-mono overflow-x-auto max-h-64"></pre>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- ================= MODAL 1: KHO THÊM HOẠT ĐỘNG LINH HOẠT (+ ADD ACTIVITY) ================= -->
+    <div id="modal-add-activity" onclick="handleBackdrop(event, 'modal-add-activity')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[92vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">➕ Thêm Hoạt động Linh hoạt vào Bài giảng</h3>
+                    <p class="text-[11px] text-slate-500">Chọn nhanh 1 trong 8 mẫu hoạt động thu hút bên dưới để chèn ngay sau Slide hiện tại</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-add-activity')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-5">
+                <!-- 8 Activity Type Picker -->
+                <div id="activity-type-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+                <!-- Dynamic Form for Selected Activity -->
+                <form id="form-add-activity" onsubmit="handleConfirmAddActivity(event)" class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3.5">
+                    <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tiêu đề hoạt động *</label>
+                            <input type="text" id="act-title" required class="w-full px-3 py-2 text-xs sm:text-sm border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500 font-semibold">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Chặng 4E</label>
+                            <select id="act-stage" class="w-full px-2.5 py-2 text-xs font-bold border border-slate-200 rounded-xl bg-white">
+                                <option value="E1">E1: Engage</option>
+                                <option value="E2">E2: Explore</option>
+                                <option value="E3" selected>E3: Express</option>
+                                <option value="E4">E4: Evaluate</option>
+                                <option value="BREAK">Nghỉ / Energizer</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Thời lượng (phút)</label>
+                            <input type="number" id="act-minutes" min="2" max="40" value="10" required class="w-full px-3 py-2 text-xs sm:text-sm font-bold border border-slate-200 rounded-xl bg-white text-center">
+                        </div>
+                    </div>
+
+                    <div id="act-dynamic-fields" class="space-y-3"></div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Gợi ý lời thoại Giáo viên (Teacher Cue)</label>
+                        <input type="text" id="act-cue" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80">
+                        <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+                            <input type="checkbox" id="act-insert-end" class="w-4 h-4 rounded text-indigo-600">
+                            <span>Chèn vào cuối bài (mặc định chèn ngay sau Slide hiện tại)</span>
+                        </label>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="closeModal('modal-add-activity')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200">Hủy</button>
+                            <button type="submit" class="px-5 py-2 rounded-xl text-xs font-extrabold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                                <i class="fa-solid fa-plus mr-1"></i>Chèn vào Bài giảng
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 2: KHO BÀI GIẢNG CÁ NHÂN (LOCALSTORAGE) ================= -->
+    <div id="modal-saved-library" onclick="handleBackdrop(event, 'modal-saved-library')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg max-h-[85vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-bold text-slate-900 text-base">📂 Kho Bài giảng đã lưu trên máy</h3>
+                    <p class="text-[11px] text-slate-500">Tự động lưu giữ an toàn — không bị mất khi tải lại trang (F5)</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-saved-library')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div id="saved-library-list" class="p-5 overflow-y-auto space-y-2.5"></div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 3: NẠP JSON ================= -->
+    <div id="modal-import-json" onclick="handleBackdrop(event, 'modal-import-json')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <h3 class="font-bold text-slate-900 text-base">Nạp bài giảng từ JSON (hoặc kết quả AI)</h3>
+                <button type="button" onclick="closeModal('modal-import-json')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <textarea id="import-json-input" rows="8" placeholder='Dán JSON bài giảng V1 hoặc V2 vào đây...' class="w-full p-3 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500"></textarea>
+                <div class="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                    <button type="button" onclick="closeModal('modal-import-json')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Hủy</button>
+                    <button type="button" onclick="applyImportedJson()" class="px-5 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm">Nạp bài giảng</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 4: ĐĂNG NHẬP TÀI KHOẢN GIÁO VIÊN / GIÁM ĐỐC ================= -->
+    <div id="modal-cloud-auth" onclick="handleBackdrop(event, 'modal-cloud-auth')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">☁️ Tài khoản IC Dalat Cloud</h3>
+                    <p class="text-[11px] text-slate-500">Đăng nhập bằng email Giáo viên / Giám đốc để dùng Kho bài giảng độc lập</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-cloud-auth')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+            <div class="p-6">
+                <!-- Khi chưa đăng nhập -->
+                <form id="form-studio-login" onsubmit="handleStudioCloudLogin(event)" class="space-y-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Email tài khoản IC Dalat *</label>
+                        <input type="email" id="studio-login-email" required placeholder="VD: diem.gv@icdalat.vn" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu *</label>
+                        <input type="password" id="studio-login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                    </div>
+                    <p id="studio-login-err" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+                    <button type="submit" id="btn-studio-login-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
+                        Đăng nhập &amp; Mở Kho riêng
+                    </button>
+                </form>
+
+                <!-- Khi đã đăng nhập -->
+                <div id="studio-logged-in-box" class="hidden space-y-4">
+                    <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-1">
+                        <p class="text-xs font-bold text-emerald-700 uppercase">Đang đăng nhập an toàn (RLS 2 Ngăn)</p>
+                        <p id="studio-user-name" class="text-base font-extrabold text-slate-900"></p>
+                        <p id="studio-user-role-desc" class="text-xs text-slate-600"></p>
+                    </div>
+                    <div class="flex justify-end gap-2">
+                        <button type="button" onclick="closeModal('modal-cloud-auth')" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Đóng</button>
+                        <button type="button" onclick="handleStudioCloudLogout()" class="px-4 py-2 rounded-xl text-xs font-bold bg-rose-600 hover:bg-rose-700 text-white">Đăng xuất</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ================= MODAL 5: KHO CLOUD 2 NGĂN (CỦA TÔI & KHO CHUẨN IC DALAT) ================= -->
+    <div id="modal-cloud-library" onclick="handleBackdrop(event, 'modal-cloud-library')" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/60 backdrop-blur-sm p-4 no-print">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-2xl max-h-[88vh] flex flex-col overflow-hidden fade-in">
+            <div class="px-6 py-4 border-b border-slate-100 flex items-center justify-between shrink-0">
+                <div>
+                    <h3 class="font-extrabold text-slate-900 text-base">☁️ Kho Bài giảng Cloud (2 Ngăn Độc lập)</h3>
+                    <p class="text-[11px] text-slate-500">Tách biệt hoàn toàn bài riêng của từng giáo viên với Kho chuẩn dùng chung của trung tâm</p>
+                </div>
+                <button type="button" onclick="closeModal('modal-cloud-library')" class="text-slate-400 hover:text-slate-600 p-1"><i class="fa-solid fa-xmark text-lg"></i></button>
+            </div>
+
+            <!-- 2-Compartment Tabs -->
+            <div class="px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 shrink-0">
+                <div class="inline-flex bg-slate-100 p-1 rounded-2xl gap-1">
+                    <button type="button" onclick="switchCloudLibTab('private')" data-clib-tab="private" class="clib-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition-all">
+                        👤 Bài giảng của tôi (<span id="clib-count-private">0</span>)
+                    </button>
+                    <button type="button" onclick="switchCloudLibTab('official')" data-clib-tab="official" class="clib-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all">
+                        🌟 Kho chuẩn IC Dalat (<span id="clib-count-official">0</span>)
+                    </button>
+                </div>
+                <button type="button" onclick="fetchCloudLessons()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                    <i class="fa-solid fa-rotate mr-1"></i>Tải lại
+                </button>
+            </div>
+
+            <div id="cloud-library-list" class="p-5 overflow-y-auto space-y-2.5 flex-1"></div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-[90] flex flex-col gap-2 max-w-sm no-print"></div>
+
+    <!-- ================= JAVASCRIPT ENGINE V2 ================= -->
+    <script>
+        // =========================================================================
+        // 1. 8 NHÓM CHƯƠNG TRÌNH CHUẨN IC DALAT (ĐỦ 6 TỪ VỰNG CHO BUỔI 90 PHÚT)
+        // =========================================================================
+        const PROGRAM_PRESETS = {
+            preschool: {
+                id: 'preschool',
+                label: '🧸 Mầm non (4–6t)',
+                shortTag: 'Mầm non • Phonics & TPR',
+                category: 'general',
+                timerDefault: 30,
+                strategyTitle: 'Nguyên tắc 85% Hình ảnh + Vận động TPR (Đổi hoạt động mỗi 4 phút)',
+                strategyTips: [
+                    'Tuyệt đối không ép bé viết; ưu tiên vỗ tay, chạy tìm đồ vật (Color Hunt) & Peek-a-Boo.',
+                    'Đọc chậm theo âm Phonics và bấm tặng Sao ⭐ liên tục để giữ sự hào hứng.'
+                ],
+                sample: {
+                    topic: 'Magic Box: Cute Animals & Happy Colors',
+                    target: 'Pre-Starters / Phonics (4–6 tuổi)',
+                    focus: 'Phản xạ Nghe – Nói & Phonics /d/, /k/, /æ/, /b/',
+                    vocab: [
+                        '🐶 | Dog | /dɒɡ/ | Chó con (Woof!)',
+                        '🐱 | Cat | /kæt/ | Mèo con (Meow!)',
+                        '🍎 | Apple | /ˈæp.əl/ | Quả táo đỏ',
+                        '🔵 | Blue | /bluː/ | Màu xanh dương',
+                        '🐰 | Rabbit | /ˈræb.ɪt/ | Thỏ con nhảy',
+                        '⭐ | Star | /stɑːr/ | Ngôi sao vàng'
+                    ].join('\n'),
+                    structures: [
+                        'Hello! My name is Minh Anh. I am happy!',
+                        "It's a dog! Woof, woof!",
+                        'I like red apples and blue stars!'
+                    ].join('\n'),
+                    task: 'Trò chơi trốn tìm Peek-a-Boo & Color Hunt: Bé chạy tìm 1 món đồ màu xanh (Blue) giơ lên khoe cô!',
+                    pitfall: 'Bé hay ngại nói lúc đầu hoặc quên bật âm cuối /t/ (cat), /g/ (dog) — khắc phục bằng High-Five và đọc cường điệu.',
+                    fillText: 'Hello! I am [happy]! Look, it is a [dog] and a red [apple]!',
+                    readingTitle: 'Mini Story: Sunny the Puppy',
+                    readingText: 'Sunny is a little dog. Sunny has a blue ball. Sunny likes red apples. Sunny is very happy!'
+                }
+            },
+            kids: {
+                id: 'kids',
+                label: '🎒 Tiểu học (7–11t)',
+                shortTag: 'Tiểu học • Cambridge YLE',
+                category: 'general',
+                timerDefault: 45,
+                strategyTitle: 'Mô hình Song kiếm hợp bích + Kể chuyện & Vẽ Bảng trắng',
+                strategyTips: [
+                    'Kết hợp lắp ghép câu Lego và trò chơi What\'s Missing? để bé thuộc câu ngay tại lớp.',
+                    'Mỗi buổi có 1 nhiệm vụ đóng vai (Roleplay) để bé đạt tỷ lệ nói >60%.'
+                ],
+                sample: {
+                    topic: 'Unit 4: Little Da Lat Ambassador',
+                    target: 'Cambridge Starters / Movers (7–11 tuổi)',
+                    focus: 'Từ vựng thiên nhiên & Cấu trúc There is / because',
+                    vocab: [
+                        '🌲 | Pine forest | /paɪn ˈfɒr.ɪst/ | Rừng thông',
+                        '🌸 | Flower garden | /ˈflaʊ.ər ˈɡɑː.dən/ | Vườn hoa',
+                        '🌬️ | Cool weather | /kuːl ˈweð.ər/ | Thời tiết mát mẻ',
+                        '😌 | Peaceful | /ˈpiːs.fəl/ | Yên bình',
+                        '🚣 | Xuan Huong Lake | /leɪk/ | Hồ Xuân Hương',
+                        '🍓 | Fresh strawberries | /ˈstrɔː.bər.iz/ | Dâu tây tươi'
+                    ].join('\n'),
+                    structures: [
+                        'Welcome to Da Lat!',
+                        'There is a pine forest and a flower garden.',
+                        'I love Da Lat because it is cool and peaceful!'
+                    ].join('\n'),
+                    task: 'Đóng vai Đại sứ nhí Đà Lạt giới thiệu 2 địa điểm nổi tiếng cho du khách nước ngoài (Teacher Oliver).',
+                    pitfall: 'Hay nuốt âm cuối /st/ trong "forest" và /l/ trong "cool, peaceful"; hay nhầm There is / There are.',
+                    fillText: 'Welcome to Da Lat! There is a big [pine forest] and a colorful [flower garden]. The weather is very [cool] and [peaceful]!',
+                    readingTitle: 'Postcard from Da Lat',
+                    readingText: 'Dear Tom, Yesterday I visited Da Lat with my family. There is a big pine forest near the lake. We ate fresh strawberries and took many photos. The weather was cool and peaceful!'
+                }
+            },
+            teens: {
+                id: 'teens',
+                label: '🚀 Teens (12–17t)',
+                shortTag: 'Teens • KET/PET & Debate',
+                category: 'general',
+                timerDefault: 60,
+                strategyTitle: 'Tư duy Phản biện & Tranh biện 60 giây (Hot Seat Debate)',
+                strategyTips: [
+                    'Chia 2 phe Ủng hộ (For) – Phản biện (Against), dùng từ nối học thuật để mở rộng câu trả lời.',
+                    'Chữa lỗi sai dịch từng chữ (word-by-word) sang cụm từ tự nhiên.'
+                ],
+                sample: {
+                    topic: 'Technology & AI in Modern Classrooms',
+                    target: 'Cambridge PET / B1+ (12–17 tuổi)',
+                    focus: 'Speaking Debate 60s & Conditionals Type 1–2',
+                    vocab: [
+                        '🤖 | Artificial intelligence | /ˌɑː.tɪ.fɪʃ.əl/ | Trí tuệ nhân tạo',
+                        '⚡ | Instant feedback | /ˈɪn.stənt/ | Phản hồi tức thì',
+                        '🧠 | Critical thinking | /ˈkrɪt.ɪ.kəl/ | Tư duy phản biện',
+                        '🛤️ | Shortcut | /ˈʃɔːt.kʌt/ | Đường tắt (lạm dụng)',
+                        '📚 | Independent learning | /ˌɪn.dɪˈpen.dənt/ | Tự học chủ động',
+                        '⚖️ | Digital balance | /ˈbæl.əns/ | Cân bằng công nghệ'
+                    ].join('\n'),
+                    structures: [
+                        'From my perspective, AI helps students learn more effectively.',
+                        'On the other hand, relying too much on AI may reduce critical thinking.',
+                        'If students used AI as a tutor rather than a shortcut, they would improve faster.'
+                    ].join('\n'),
+                    task: 'Tranh biện 60 giây: "Should students be allowed to use AI tools for homework?" — Nêu ít nhất 2 lý do + 1 ví dụ.',
+                    pitfall: 'Thường nói "I very like..." (sai ngữ pháp) hoặc quên chia quá khứ đơn trong mệnh đề If loại 2.',
+                    fillText: 'From my [perspective], AI provides [instant feedback]. However, if students used it as a [shortcut], it would harm their [critical thinking].',
+                    readingTitle: 'Short Article: AI Tutor or Shortcut?',
+                    readingText: 'Many teenagers now use AI apps to check English grammar. Teachers agree that instant feedback supports independent learning, as long as students maintain digital balance and still think for themselves.'
+                }
+            },
+            adults: {
+                id: 'adults',
+                label: '💼 Adults (18+)',
+                shortTag: 'Adults • Công sở & Du lịch',
+                category: 'general',
+                timerDefault: 60,
+                strategyTitle: 'Thực chiến Tình huống (Executive Roleplay & Shadowing)',
+                strategyTips: [
+                    'Tập trung giao tiếp tự nhiên, lịch sự trong công sở và du lịch – khách sạn (đặc thù Đà Lạt).',
+                    'Cho học viên mang chính tình huống công việc thật vào thực hành.'
+                ],
+                sample: {
+                    topic: 'Welcoming International Partners & Hospitality',
+                    target: 'Giao tiếp Công sở & Du lịch (A2+ – B2)',
+                    focus: 'Business Small Talk, Presenting Itinerary & Politeness',
+                    vocab: [
+                        '🤝 | Delighted | /dɪˈlaɪ.tɪd/ | Rất hân hạnh, vui mừng',
+                        '🗺️ | Itinerary | /aɪˈtɪn.ər.ər.i/ | Lịch trình tham quan/công tác',
+                        '☕ | Specialty coffee | /ˈspeʃ.əl.ti/ | Cà phê đặc sản địa phương',
+                        '🛎️ | Hospitality | /ˌhɒs.pɪˈtæl.ə.ti/ | Sự hiếu khách / Ngành dịch vụ',
+                        '🌟 | Room upgrade | /ˈʌp.ɡreɪd/ | Nâng hạng phòng',
+                        '✅ | Resolve promptly | /rɪˈzɒlv/ | Xử lý nhanh chóng'
+                    ].join('\n'),
+                    structures: [
+                        'We would be delighted to welcome your team to Da Lat.',
+                        'Let me walk you through our itinerary for tomorrow morning.',
+                        'I completely understand your concern. Let me resolve this right away.'
+                    ].join('\n'),
+                    task: 'Roleplay 1-1: Đón tiếp đoàn đối tác Mỹ đến Đà Lạt, giới thiệu lịch trình ngày mai và mời thưởng thức cà phê đặc sản.',
+                    pitfall: 'Dùng câu mệnh lệnh quá trực tiếp ("You must go here") thay vì câu đề nghị lịch sự ("Would you like to...", "Let me...").',
+                    fillText: 'We are [delighted] to welcome you to Da Lat! Let me walk you through our [itinerary], starting with local [specialty coffee].',
+                    readingTitle: 'Client Welcome Email',
+                    readingText: 'Dear Mr. Johnson, We are delighted to host your team in Da Lat this weekend. We have arranged a complimentary room upgrade and a guided tour of our specialty coffee farms.'
+                }
+            },
+            ielts: {
+                id: 'ielts',
+                label: '🎓 Luyện thi IELTS',
+                shortTag: 'IELTS • Band 5.5 – 8.0+',
+                category: 'specialized',
+                timerDefault: 120,
+                strategyTitle: 'Chiến thuật 4 Tiêu chí Giám khảo (FC • LR • GRA • PR) & Công thức PPF',
+                strategyTips: [
+                    'Speaking Part 2: Chuẩn bị 1 phút – Nói 2 phút theo cấu trúc Past – Present – Future (PPF) hoặc 4W1H.',
+                    'Nâng cấp từ vựng Band 5.5 → 7.0+ bằng Collocations tự nhiên, tránh học thuộc lòng máy móc.'
+                ],
+                sample: {
+                    topic: 'IELTS Speaking Part 2 & 3: A Peaceful Place You Enjoy Visiting',
+                    target: 'IELTS Band 6.5 – 7.5 (Academic / General)',
+                    focus: 'Speaking Part 2 (2-Min Cue Card) + Lexical Resource Band 7+',
+                    vocab: [
+                        '🌿 | Tranquil atmosphere | /ˈtræŋ.kwɪl/ | Không gian thanh bình (Band 7+)',
+                        '⛰️ | Breathtaking scenery | /ˈbreθ.teɪ.kɪŋ/ | Phong cảnh ngoạn mục',
+                        '🧘 | Unwind and recharge | /ʌnˈwaɪnd/ | Thư giãn & nạp lại năng lượng',
+                        '🏙️ | Hustle and bustle | /ˈhʌs.əl/ | Sự xô bồ, nhộn nhịp phố thị',
+                        '💎 | Hidden gem | /ˈhɪd.ən dʒem/ | Địa điểm ít người biết nhưng tuyệt đẹp',
+                        '🌲 | Sense of serenity | /səˈren.ə.ti/ | Cảm giác tĩnh tại, bình yên'
+                    ].join('\n'),
+                    structures: [
+                        'Whenever I want to escape the hustle and bustle of city life, I head straight to Da Lat.',
+                        'What strikes me most about this place is its tranquil atmosphere and breathtaking scenery.',
+                        'Not only does it help me unwind and recharge, but it also inspires my creativity.'
+                    ].join('\n'),
+                    task: 'IELTS Cue Card (1p chuẩn bị + 2p nói): Describe a peaceful place in your hometown where you like to relax. Explain where it is, what you do there, and why you love it.',
+                    pitfall: 'Lặp lại từ "very beautiful / very good" quá nhiều (kéo điểm LR xuống 5.5) và thiếu cấu trúc đảo ngữ / câu phức.',
+                    fillText: 'To escape the [hustle and bustle] of modern life, I visit a [hidden gem] near Xuan Huong Lake where the [tranquil atmosphere] helps me [unwind and recharge].',
+                    readingTitle: 'Band 7.5 Sample Excerpt (Speaking Part 2)',
+                    readingText: 'One place that never fails to bring me a sense of serenity is a small pine hill overlooking Da Lat. Not only does it offer breathtaking scenery at sunrise, but it also allows me to disconnect from screens and recharge my batteries.'
+                }
+            },
+            toeic: {
+                id: 'toeic',
+                label: '📊 Luyện thi TOEIC',
+                shortTag: 'TOEIC • 450 – 900+ (L&R / SW)',
+                category: 'specialized',
+                timerDefault: 45,
+                strategyTitle: 'Kỹ thuật Quét từ khóa, Nhận diện Bẫy (Distractors) & Từ loại Part 5–7',
+                strategyTips: [
+                    'Part 5: Xác định từ loại (Danh – Động – Tính – Trạng) quanh chỗ trống trong 15 giây trước khi dịch nghĩa.',
+                    'Part 3/4/7: Đọc trước câu hỏi, gạch chân từ đồng nghĩa (Paraphrasing) — không chọn bừa từ nghe giống y hệt.'
+                ],
+                sample: {
+                    topic: 'TOEIC Business: Office Schedules, Meetings & Part 5 Traps',
+                    target: 'TOEIC 650 – 800+ (Sinh viên & Người đi làm)',
+                    focus: 'Business Vocab, Part 5 Word Forms & Part 7 Paraphrasing',
+                    vocab: [
+                        '📅 | Reschedule (v) | /ˌriːˈʃed.juːl/ | Dời lịch, sắp xếp lại lịch',
+                        '✅ | Mandatory (adj) | /ˈmæn.də.tər.i/ | Bắt buộc (= compulsory)',
+                        '📩 | Promptly (adv) | /ˈprɒmpt.li/ | Nhanh chóng, kịp thời',
+                        '🏢 | Headquarters (n) | /ˌhedˈkwɔː.təz/ | Trụ sở chính (luôn có s)',
+                        '📄 | Reimbursement (n) | /ˌriː.ɪmˈbɜːs.mənt/ | Sự hoàn trả chi phí',
+                        '⚠️ | Unforeseen (adj) | /ˌʌn.fɔːˈsiːn/ | Bất ngờ, không lường trước'
+                    ].join('\n'),
+                    structures: [
+                        "Attendance at tomorrow's quarterly briefing is mandatory for all branch managers.",
+                        'Due to unforeseen circumstances, the client meeting has been rescheduled to Friday.',
+                        'Please submit the expense report promptly so that the finance team can process reimbursement.'
+                    ].join('\n'),
+                    task: 'TOEIC Speed Drill (45s): Đọc thông báo nội bộ về việc đổi lịch họp chi nhánh, tìm 3 cụm từ đồng nghĩa (Paraphrase) và giải thích từ loại Part 5.',
+                    pitfall: 'Hay bị bẫy bởi từ gần nghĩa ("considerable" vs "considerate") và quên trạng từ đứng trước tính từ/động từ.',
+                    fillText: 'Due to [unforeseen] weather, the briefing at [headquarters] has been [rescheduled]. Attendance remains [mandatory] for all staff.',
+                    readingTitle: 'TOEIC Part 7 Memo: Quarterly Staff Briefing',
+                    readingText: 'TO: All Branch Staff | SUBJECT: Schedule Update. Please note that Friday\'s quarterly briefing has been moved to 2:00 PM at the Da Lat headquarters. Submit travel receipts promptly for full reimbursement.'
+                }
+            },
+            toefl: {
+                id: 'toefl',
+                label: '🌎 Luyện thi TOEFL iBT',
+                shortTag: 'TOEFL iBT • 80 – 110+ (Academic)',
+                category: 'specialized',
+                timerDefault: 60,
+                strategyTitle: 'Tư duy Học thuật (Academic Note-taking & Integrated Synthesis)',
+                strategyTips: [
+                    'Speaking Task 2–4: Ghi chú nhanh 2 cột (Reading Main Point vs. Lecture Examples/Contrast).',
+                    'Dùng mẫu câu dẫn nguồn học thuật (The professor illustrates this concept by...) trong đúng 60 giây.'
+                ],
+                sample: {
+                    topic: 'TOEFL iBT Speaking Task 3: Urban Green Spaces & Microclimates',
+                    target: 'TOEFL iBT 90 – 105+ (Du học Mỹ / Học bổng)',
+                    focus: 'Academic Integrated Speaking (Reading + Lecture Synthesis)',
+                    vocab: [
+                        '🌳 | Microclimate (n) | /ˈmaɪ.krəʊ.klaɪ.mət/ | Tiểu khí hậu cục bộ',
+                        '📉 | Mitigate (v) | /ˈmɪt.ɪ.ɡeɪt/ | Giảm nhẹ, làm dịu bớt',
+                        '📊 | Empirical evidence | /ɪmˈpɪr.ɪ.kəl/ | Bằng chứng thực nghiệm',
+                        '🔄 | Counteract (v) | /ˌkaʊn.tərˈækt/ | Chống lại, trung hòa tác động',
+                        '🌡️ | Urban heat island | /ˈɜː.bən/ | Hiệu ứng đảo nhiệt đô thị',
+                        '🔬 | Reinforce (v) | /ˌriː.ɪnˈfɔːs/ | Củng cố, làm vững thêm luận điểm'
+                    ].join('\n'),
+                    structures: [
+                        'According to the reading passage, urban green spaces help mitigate extreme heat.',
+                        'To illustrate this concept, the professor provides two specific examples from highland cities.',
+                        'In conclusion, the lecture reinforces the reading by presenting clear empirical evidence.'
+                    ].join('\n'),
+                    task: 'TOEFL Integrated Task (30s chuẩn bị + 60s nói): Tóm tắt khái niệm "Microclimate" từ đoạn đọc và liên hệ với ví dụ về rừng thông Đà Lạt trong bài giảng.',
+                    pitfall: 'Kể lể quá dài phần Reading (quá 15s) khiến không kịp trình bày hết 2 ví dụ quan trọng của phần Lecture.',
+                    fillText: 'According to the reading, dense parks create a cool [microclimate] that helps [mitigate] the [urban heat island] effect, which the professor [reinforces] with data.',
+                    readingTitle: 'Academic Reading Passage (45s)',
+                    readingText: 'Urban Microclimates: Large clusters of trees in highland cities create localized microclimates. Through shade and transpiration, vegetation can counteract the urban heat island effect and lower daytime temperatures by up to 4 degrees Celsius.'
+                }
+            },
+            school: {
+                id: 'school',
+                label: '🏫 Hỗ trợ Giáo trình trên trường',
+                shortTag: 'SGK GDPT 2018 • Global Success / Friends Plus',
+                category: 'school',
+                timerDefault: 60,
+                strategyTitle: 'Bám sát SGK trên trường + Săn bẫy đề 15p / Giữa kỳ / Tuyển sinh 10',
+                strategyTips: [
+                    'Hệ thống hóa công thức Ngữ pháp trọng tâm của Unit trong 5 phút bằng sơ đồ dễ nhớ.',
+                    'Biến bài tập SGK thành trò chơi Điền từ & Viết lại câu giúp học sinh đạt 9–10 điểm trên lớp.'
+                ],
+                sample: {
+                    topic: 'SGK Tiếng Anh 9 (Global Success) — Unit 4: Remembering the Past',
+                    target: 'Điểm 9–10 trên trường & Ôn thi Tuyển sinh lớp 10',
+                    focus: 'Past Continuous, Wish + Past Simple & Viết lại câu thi vào 10',
+                    vocab: [
+                        '🏛️ | Heritage (n) | /ˈher.ɪ.tɪdʒ/ | Di sản văn hóa/lịch sử',
+                        '🕰️ | Preserve (v) | /prɪˈzɜːv/ | Bảo tồn, gìn giữ',
+                        '🍲 | Traditional cuisine | /kwɪˈziːn/ | Ẩm thực truyền thống',
+                        '👴 | Generation (n) | /ˌdʒen.əˈreɪ.ʃən/ | Thế hệ',
+                        '🏯 | Monument (n) | /ˈmɒn.jə.mənt/ | Di tích, đài tưởng niệm',
+                        '📜 | Custom (n) | /ˈkʌs.təm/ | Phong tục tập quán'
+                    ].join('\n'),
+                    structures: [
+                        'While my grandparents were living in Da Lat, they built a small wooden house. (Past Continuous + Past Simple)',
+                        'I wish I had more time to learn about our local heritage. (Wish + S + V2/ed)',
+                        'We should preserve traditional customs for future generations.'
+                    ].join('\n'),
+                    task: 'Chinh phục đề kiểm tra 15 phút trên lớp: Hoàn thành bài điền từ bẫy thì Quá khứ tiếp diễn / Wish và nói 4 câu giới thiệu 1 nét đẹp truyền thống địa phương.',
+                    pitfall: 'Nhầm lẫn giữa "When + Quá khứ đơn" và "While + Quá khứ tiếp diễn"; quên lùi thì động từ sau "I wish..." (viết nhầm "I wish I have").',
+                    fillText: 'While we [were visiting] the ancient [monument], it started to rain. I wish I [had] a better camera to record our local [heritage]!',
+                    readingTitle: 'Bài đọc bám sát SGK (Global Success 9)',
+                    readingText: 'Preserving local heritage is a shared duty of every generation. In Da Lat, old French villas and traditional cuisine tell fascinating stories about how people lived in the past.'
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. KHO 8 LOẠI HOẠT ĐỘNG LINH HOẠT CHO GIÁO VIÊN TỰ THÊM
+        // =========================================================================
+        const ACTIVITY_TEMPLATES = {
+            energizer: {
+                id: 'energizer',
+                icon: '🎲',
+                label: 'Game / Energizer',
+                short: 'Phá băng / Nghỉ 5p',
+                defaultStage: 'BREAK',
+                defaultMinutes: 5,
+                defaultTitle: 'Nghỉ chuyển tiết & Mini-Game Vận động (Brain Break)',
+                defaultCue: 'Cho cả lớp đứng dậy vươn vai hoặc chơi nhanh 1 trò chơi vận động 5 phút trước khi bước vào Tiết 2!',
+                fields: [
+                    { id: 'prompt', label: 'Luật chơi / Hoạt động khuấy động', type: 'textarea', defaultVal: 'Trò chơi "Stand up if...": GV đọc các câu tiếng Anh (VD: Stand up if you love Da Lat / Stand up if you drank milk today!). Ai đúng đứng lên vỗ tay!' }
+                ]
+            },
+            fillblanks: {
+                id: 'fillblanks',
+                icon: '✍️',
+                label: 'Điền từ khuyết',
+                short: 'Tự che [đáp án]',
+                defaultStage: 'E2',
+                defaultMinutes: 10,
+                defaultTitle: 'Luyện tập Điền từ vào chỗ trống (Fill-in-the-Blanks)',
+                defaultCue: 'Đặt các từ cần che trong dấu [ngoặc vuông]. Khi trình chiếu, bấm vào từng chỗ trống để bật/tắt đáp án!',
+                fields: [
+                    { id: 'passage', label: 'Đoạn câu (đặt từ muốn che trong [ngoặc vuông])', type: 'textarea', defaultVal: 'While we [were visiting] Da Lat, we saw a [breathtaking] pine forest. I wish I [had] more time to stay there!' }
+                ]
+            },
+            reading: {
+                id: 'reading',
+                icon: '📖',
+                label: 'Đọc / Nghe hiểu',
+                short: 'Đoạn văn + Câu hỏi',
+                defaultStage: 'E3',
+                defaultMinutes: 12,
+                defaultTitle: 'Luyện Đọc hiểu & Quét từ khóa (Reading / Listening)',
+                defaultCue: 'Bấm nút Nghe đoạn văn (hoặc mời học viên đọc to) rồi trả lời các câu hỏi thảo luận bên dưới.',
+                fields: [
+                    { id: 'passage', label: 'Đoạn văn / Transcript tiếng Anh', type: 'textarea', defaultVal: 'Da Lat is known as the City of Thousand Flowers. Its cool climate and peaceful pine forests attract visitors from all over the world.' },
+                    { id: 'questions', label: 'Câu hỏi kiểm tra hiểu (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is Da Lat famous for?\n2. Why do international visitors enjoy coming here?' }
+                ]
+            },
+            debate: {
+                id: 'debate',
+                icon: '⚔️',
+                label: 'Tranh biện 2 phe',
+                short: 'For vs. Against',
+                defaultStage: 'E3',
+                defaultMinutes: 12,
+                defaultTitle: 'Tranh biện 2 phe (Hot Seat Debate)',
+                defaultCue: 'Chia lớp thành 2 đội Ủng hộ (For) và Phản biện (Against). Bấm đồng hồ 60s cho mỗi lượt phát biểu!',
+                fields: [
+                    { id: 'motion', label: 'Chủ đề tranh biện (Motion)', type: 'text', defaultVal: 'Should homework be replaced by practical projects?' },
+                    { id: 'forPoints', label: 'Gợi ý phe Ủng hộ (For — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Encourages creativity and teamwork\nReduces evening stress for students' },
+                    { id: 'againstPoints', label: 'Gợi ý phe Phản biện (Against — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Homework reinforces grammar and exam skills\nHelps teachers check individual progress' }
+                ]
+            },
+            whiteboard: {
+                id: 'whiteboard',
+                icon: '🎨',
+                label: 'Bảng trắng vẽ',
+                short: 'Vẽ / Sơ đồ tư duy',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultTitle: 'Bảng trắng Tương tác (Drawing / Mind-Map)',
+                defaultCue: 'Dùng chuột hoặc ngón tay vẽ trực tiếp sơ đồ tư duy ngữ pháp, hoặc chơi Drawing Dictation cùng học viên!',
+                fields: [
+                    { id: 'prompt', label: 'Yêu cầu vẽ / Ghi chú trên bảng', type: 'text', defaultVal: 'Vẽ sơ đồ tư duy 4 nhánh từ vựng hoặc vẽ bức tranh theo mô tả của giáo viên!' }
+                ]
+            },
+            discussion: {
+                id: 'discussion',
+                icon: '🗣️',
+                label: 'Thảo luận cặp',
+                short: 'Pair / Group Talk',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultTitle: 'Thảo luận cặp / Nhóm nhỏ (Pair & Share)',
+                defaultCue: 'Cho học viên hỏi – đáp theo cặp trong 5 phút (bấm đồng hồ 5p), sau đó mời đại diện trình bày lại!',
+                fields: [
+                    { id: 'questions', label: 'Danh sách câu hỏi thảo luận (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is your favorite memory from the past year?\n2. If you could travel anywhere tomorrow, where would you go and why?\n3. What new English habit will you practice this week?' }
+                ]
+            },
+            resource: {
+                id: 'resource',
+                icon: '🎬',
+                label: 'Link Video / Game',
+                short: 'YouTube / Arena',
+                defaultStage: 'E1',
+                defaultMinutes: 8,
+                defaultTitle: 'Tài nguyên mở rộng (Video / VipeSpeak-Arena / Kahoot)',
+                defaultCue: 'Bấm nút Mở liên kết để chiếu video ngắn hoặc tổ chức thi đấu trực tiếp trên VipeSpeak-Arena / Kahoot!',
+                fields: [
+                    { id: 'url', label: 'Đường dẫn URL (YouTube, VipeSpeak-Arena, Kahoot...)', type: 'text', defaultVal: 'https://arena.icdalat.edu.vn' },
+                    { id: 'prompt', label: 'Hướng dẫn học viên khi xem/chơi', type: 'textarea', defaultVal: 'Vào đấu trường VipeSpeak-Arena thi đua 5 câu tốc độ để tích +50 XP!' }
+                ]
+            },
+            custom: {
+                id: 'custom',
+                icon: '📝',
+                label: 'Slide tự do',
+                short: 'Tự nhập nội dung',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultTitle: 'Hoạt động bổ sung của Giáo viên',
+                defaultCue: 'Triển khai linh hoạt theo nhịp độ thực tế của lớp học.',
+                fields: [
+                    { id: 'content', label: 'Nội dung hiển thị trên Slide', type: 'textarea', defaultVal: 'Nhập câu hỏi, bài tập viết lại câu, hoặc ghi chú riêng của bạn tại đây...' }
+                ]
+            }
+        };
+
+        // =========================================================================
+        // 3. TRẠNG THÁI ỨNG DỤNG STUDIO V2
+        // =========================================================================
+        const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
+        const sbStudio = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+
+        let cloudUser = null;
+        let cloudProfile = null; // { role, full_name }
+        let cloudLessonsCache = [];
+        let activeCloudLibTab = 'private';
+        let currentCloudLessonId = null;
+
+        const LIBRARY_STORAGE_KEY = 'ic_dalat_lesson_studio_v2_library';
+        let activeProgramId = 'ielts';
+        let currentLesson = null;
+        let currentSlideIdx = 0;
+        let showTeacherCue = true;
+        let isPresentMode = false;
+        let activeOutputTab = 'slides';
+        let selectedActivityType = 'fillblanks';
+
+        // Trạng thái tương tác trên slide
+        let missingHiddenIdx = -1;
+        let legoHiddenIdx = -1;
+        let hideHintsFlag = false;
+        let quizPickedState = {};
+        let fillRevealedMap = {};
+        let studioStars = 3;
+
+        // Trạng thái đồng hồ bấm giờ
+        let timerSeconds = 60;
+        let timerRunning = false;
+        let timerIntervalId = null;
+
+        // Trạng thái Mini Whiteboard (lưu nét vẽ theo từng slideId)
+        let wbStrokesBySlide = {};
+        let wbPenColor = '#4f46e5';
+        let wbIsDrawing = false;
+        let wbCurrentStroke = null;
+
+        // =========================================================================
+        // 4. TIỆN ÍCH AN TOÀN (ANTI-XSS, COPY, SPEECH, TOAST)
+        // =========================================================================
+        function escapeHTML(str) {
+            return String(str ?? '')
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+
+        function showToast(msg, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = {
+                success: 'bg-slate-900 text-white border-l-4 border-emerald-500',
+                error: 'bg-slate-900 text-white border-l-4 border-rose-500',
+                info: 'bg-slate-900 text-white border-l-4 border-indigo-500'
+            };
+            const icons = {
+                success: 'fa-circle-check text-emerald-400',
+                error: 'fa-circle-exclamation text-rose-400',
+                info: 'fa-circle-info text-indigo-400'
+            };
+            toast.className = `${colors[type] || colors.success} px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-xs sm:text-sm font-medium fade-in`;
+            toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success}"></i><span>${escapeHTML(msg)}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        function copyTextSafe(text, successMsg) {
+            if (navigator.clipboard && window.isSecureContext) {
+                navigator.clipboard.writeText(text)
+                    .then(() => showToast(successMsg))
+                    .catch(() => fallbackCopy(text, successMsg));
+            } else {
+                fallbackCopy(text, successMsg);
+            }
+        }
+
+        function fallbackCopy(text, msg) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            ta.remove();
+            showToast(msg);
+        }
+
+        function speakText(text, rate = 0.9) {
+            if (!text) return;
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.lang = 'en-US';
+                u.rate = rate;
+                window.speechSynthesis.speak(u);
+            } else {
+                showToast('Trình duyệt không hỗ trợ đọc âm thanh.', 'info');
+            }
+        }
+
+        // Các hàm phát âm theo chỉ số (VÁ TRIỆT ĐỂ lỗi dấu nháy đơn ' trong onclick!)
+        function speakVocabByIdx(idx) {
+            if (!currentLesson || !currentLesson.vocab[idx]) return;
+            const isYoung = currentLesson.programId === 'preschool' || currentLesson.programId === 'kids';
+            speakText(currentLesson.vocab[idx].word, isYoung ? 0.85 : 0.92);
+        }
+
+        function speakStructureByIdx(idx) {
+            if (!currentLesson || !currentLesson.structures[idx]) return;
+            speakText(currentLesson.structures[idx], 0.9);
+        }
+
+        function speakSlidePassage(slideId) {
+            if (!currentLesson) return;
+            const sl = currentLesson.slides.find(s => s.id === slideId);
+            if (sl && sl.data && sl.data.passage) {
+                speakText(sl.data.passage, 0.9);
+            }
+        }
+
+        function openModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.remove('hidden');
+            el.classList.add('flex');
+        }
+
+        function closeModal(id) {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.classList.add('hidden');
+            el.classList.remove('flex');
+        }
+
+        function handleBackdrop(e, id) {
+            if (e.target && e.target.id === id) closeModal(id);
+        }
+
+        // =========================================================================
+        // 5. CHỌN CHƯƠNG TRÌNH & SINH BỘ SLIDE ĐỘNG (8 SLIDE CHO 45P / 12 SLIDE CHO 90P)
+        // =========================================================================
+        function renderProgramSelector() {
+            const grid = document.getElementById('program-selector-grid');
+            if (!grid) return;
+            grid.innerHTML = Object.values(PROGRAM_PRESETS).map(p => {
+                const active = p.id === activeProgramId;
+                const badgeTone = p.category === 'specialized'
+                    ? (active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-indigo-50/70 text-indigo-900 border-indigo-200 hover:bg-indigo-100')
+                    : p.category === 'school'
+                        ? (active ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-emerald-50/70 text-emerald-900 border-emerald-200 hover:bg-emerald-100')
+                        : (active ? 'bg-slate-900 text-white border-slate-900' : 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100');
+
+                return `
+                    <button type="button" onclick="selectProgramPreset('${p.id}')" class="text-left px-3 py-2.5 rounded-2xl border text-xs font-bold transition-all shadow-xs ${badgeTone}">
+                        <div class="truncate">${escapeHTML(p.label)}</div>
+                        <div class="text-[10px] font-medium opacity-80 truncate mt-0.5">${escapeHTML(p.shortTag)}</div>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectProgramPreset(programId) {
+            const preset = PROGRAM_PRESETS[programId];
+            if (!preset) return;
+            activeProgramId = programId;
+            renderProgramSelector();
+
+            document.getElementById('inp-topic').value = preset.sample.topic;
+            document.getElementById('inp-target').value = preset.sample.target;
+            document.getElementById('inp-focus').value = preset.sample.focus;
+            document.getElementById('inp-vocab').value = preset.sample.vocab;
+            document.getElementById('inp-structures').value = preset.sample.structures;
+            document.getElementById('inp-task').value = preset.sample.task;
+            document.getElementById('inp-pitfall').value = preset.sample.pitfall;
+
+            generateLessonFromForm(false);
+        }
+
+        function parseVocabLines(rawText) {
+            const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
+            const fallbackEmojis = ['🌟', '📘', '🎯', '💡', '🔥', '✨', '📌', '🏅'];
+            const parsed = lines.slice(0, 8).map((line, idx) => {
+                const parts = line.split('|').map(x => x.trim());
+                if (parts.length >= 4) return { emoji: parts[0], word: parts[1], ipa: parts[2], meaning: parts[3] };
+                if (parts.length === 3) return { emoji: fallbackEmojis[idx % 8], word: parts[0], ipa: parts[1], meaning: parts[2] };
+                if (parts.length === 2) return { emoji: fallbackEmojis[idx % 8], word: parts[0], ipa: '', meaning: parts[1] };
+                return { emoji: fallbackEmojis[idx % 8], word: parts[0], ipa: '', meaning: 'Từ khóa trọng tâm' };
+            });
+            while (parsed.length < 4) {
+                parsed.push({ emoji: fallbackEmojis[parsed.length % 8], word: `Key Term ${parsed.length + 1}`, ipa: '', meaning: 'Bổ sung từ vựng' });
+            }
+            return parsed;
+        }
+
+        function parseStructureLines(rawText) {
+            const lines = String(rawText || '').split('\n').map(l => l.trim()).filter(Boolean);
+            return lines.length ? lines.slice(0, 5) : ['Sample key structure for this lesson.'];
+        }
+
+        function buildDynamicQuiz(vocab, programId) {
+            const v0 = vocab[0], v1 = vocab[1], v2 = vocab[2], v3 = vocab[3];
+            if (programId === 'toeic') {
+                return [
+                    { id: 'q1', q: `1. [TOEIC Vocab] Từ nào có nghĩa là "${v0.meaning}"?`, opts: [{ l: v0.word, ok: true }, { l: v2.word, ok: false }, { l: v3.word, ok: false }] },
+                    { id: 'q2', q: `2. [TOEIC Part 5] Chọn từ khóa chuẩn cho nghĩa "${v1.meaning}":`, opts: [{ l: v0.word, ok: false }, { l: v1.word, ok: true }, { l: v3.word, ok: false }] },
+                    { id: 'q3', q: '3. [Chiến thuật Part 5] Bước đầu tiên nhanh nhất là gì?', opts: [{ l: 'Xác định từ loại quanh chỗ trống trước khi dịch', ok: true }, { l: 'Dịch cả câu sang tiếng Việt rồi đoán', ok: false }] }
+                ];
+            }
+            if (programId === 'school') {
+                return [
+                    { id: 'q1', q: `1. [Từ vựng SGK] "${v0.word}" có nghĩa là gì?`, opts: [{ l: v0.meaning, ok: true }, { l: v1.meaning, ok: false }, { l: v2.meaning, ok: false }] },
+                    { id: 'q2', q: `2. [Từ vựng SGK] Chọn từ tiếng Anh đúng cho "${v2.meaning}":`, opts: [{ l: v1.word, ok: false }, { l: v2.word, ok: true }, { l: v3.word, ok: false }] },
+                    { id: 'q3', q: '3. [Mẹo đạt điểm 9–10] Để tránh mất điểm bẫy ngữ pháp trên lớp:', opts: [{ l: 'Gạch chân dấu hiệu thì & kiểm tra chia động từ', ok: true }, { l: 'Chọn nhanh theo cảm tính', ok: false }] }
+                ];
+            }
+            return [
+                { id: 'q1', q: `1. Chọn nghĩa chính xác của "${v0.word}":`, opts: [{ l: v0.meaning, ok: true }, { l: v1.meaning, ok: false }, { l: v2.meaning, ok: false }] },
+                { id: 'q2', q: `2. Từ/cụm từ nào tương ứng với "${v1.meaning}"?`, opts: [{ l: v0.word, ok: false }, { l: v1.word, ok: true }, { l: v3.word, ok: false }] },
+                { id: 'q3', q: `3. Mục tiêu thực hành "${v2.word}" tại IC Dalat là gì?`, opts: [{ l: 'Dùng tự nhiên trong câu hoàn chỉnh, đúng ngữ cảnh', ok: true }, { l: 'Chỉ đọc rời từng từ đơn lẻ', ok: false }] }
+            ];
+        }
+
+        function uid() {
+            return 'sl_' + Math.random().toString(36).slice(2, 9);
+        }
+
+        function generateLessonFromForm(showNotification = true) {
+            const preset = PROGRAM_PRESETS[activeProgramId] || PROGRAM_PRESETS.ielts;
+            const topic = document.getElementById('inp-topic').value.trim() || preset.sample.topic;
+            const duration = Number(document.getElementById('inp-duration').value) || 90;
+            const target = document.getElementById('inp-target').value.trim() || preset.sample.target;
+            const focus = document.getElementById('inp-focus').value.trim() || preset.sample.focus;
+            const vocab = parseVocabLines(document.getElementById('inp-vocab').value);
+            const structures = parseStructureLines(document.getElementById('inp-structures').value);
+            const task = document.getElementById('inp-task').value.trim() || preset.sample.task;
+            const pitfall = document.getElementById('inp-pitfall').value.trim() || preset.sample.pitfall;
+
+            const includeDalat = document.getElementById('opt-dalat').checked;
+            const includeStt = document.getElementById('opt-stt').checked;
+            const includeQuiz = document.getElementById('opt-quiz').checked;
+            const is90 = duration >= 90;
+
+            // XÂY DỰNG DANH SÁCH SLIDE ĐỘNG: 45p = 8 Slide gọn | 90p = 12 Slide đủ 2 tiết (có nghỉ chuyển tiết & thực hành sâu)
+            const slides = [
+                {
+                    id: uid(), type: 'cover', stage: 'E1', minutes: is90 ? 6 : 4,
+                    title: 'Khởi động & Mục tiêu buổi học',
+                    cue: `Chào năng lượng cao, giới thiệu mục tiêu "${target}" và hỏi 1 câu phá băng liên quan "${topic}".`
+                },
+                {
+                    id: uid(), type: 'vocab', stage: 'E2', minutes: is90 ? 10 : 7,
+                    title: `Từ vựng & Phát âm (${vocab.length} từ khóa)`,
+                    cue: `Chạm từng thẻ phát âm chuẩn; yêu cầu học viên lặp lại 2 lần và đặt nhanh ví dụ${includeDalat ? ' gắn với Đà Lạt' : ''}.`
+                },
+                {
+                    id: uid(), type: 'lego', stage: 'E2', minutes: is90 ? 10 : 6,
+                    title: 'Cấu trúc & Mẫu câu Ăn điểm',
+                    cue: 'Phân tích mẫu câu cốt lõi; bấm vào từng khối để đọc chuẩn và che đi kiểm tra trí nhớ.'
+                },
+                {
+                    id: uid(), type: 'missing', stage: 'E2', minutes: is90 ? 7 : 5,
+                    title: "Phản xạ Nhanh: What's Missing?",
+                    cue: 'Giấu ngẫu nhiên 1 thẻ để học viên nhớ lại từ vựng và nói thành 1 câu hoàn chỉnh.'
+                }
+            ];
+
+            // BỔ SUNG ĐẶC BIỆT CHO BUỔI 90 PHÚT (2 TIẾT): Điền từ + Nghỉ 5p + Đọc hiểu + Thảo luận cặp
+            if (is90) {
+                slides.push(
+                    {
+                        id: uid(), type: 'fillblanks', stage: 'E2', minutes: 8,
+                        title: 'Thực hành Điền từ vào chỗ trống (Fill-in-the-Blanks)',
+                        cue: 'Mời học viên đọc câu và điền đúng từ vào chỗ trống; bấm vào từng ô để bật đáp án!',
+                        data: { passage: preset.sample.fillText }
+                    },
+                    {
+                        id: uid(), type: 'energizer', stage: 'BREAK', minutes: 5,
+                        title: 'Nghỉ chuyển tiết & Mini-Game Khuấy động (Tiết 1 → Tiết 2)',
+                        cue: 'Giữ năng lượng cao giữa 2 tiết! Cho cả lớp đứng dậy vươn vai hoặc chơi 1 vòng game nhanh 5 phút.',
+                        data: {
+                            prompt: preset.id === 'preschool' || preset.id === 'kids'
+                                ? 'Trò chơi "Touch something..." / Simon Says: GV hô khẩu lệnh tiếng Anh để các bé vận động nhanh trong 3 phút rồi uống nước!'
+                                : 'Quick Ice-breaker (5p): "2 Truths & 1 Lie" hoặc đố nhanh 3 câu thành ngữ tiếng Anh trước khi bước vào phần Thực chiến Tiết 2!'
+                        }
+                    }
+                );
+            }
+
+            slides.push(
+                {
+                    id: uid(), type: 'strategy', stage: 'E3', minutes: is90 ? 7 : 5,
+                    title: `Chiến thuật chuyên biệt (${preset.shortTag})`,
+                    cue: `Giải thích nhanh bí quyết ăn điểm cho lớp ${preset.label} trong 3–5 phút rồi cho thực hành ngay.`
+                }
+            );
+
+            if (is90) {
+                slides.push({
+                    id: uid(), type: 'reading', stage: 'E3', minutes: 10,
+                    title: preset.sample.readingTitle || 'Đọc hiểu & Phân tích Ngữ cảnh',
+                    cue: 'Bấm Nghe mẫu hoặc mời học viên đọc to đoạn văn, sau đó trả lời câu hỏi phân tích.',
+                    data: {
+                        passage: preset.sample.readingText,
+                        questions: '1. Tìm 2 từ khóa mới xuất hiện trong đoạn văn trên.\n2. Tóm tắt ý chính của đoạn văn bằng 1–2 câu tiếng Anh của riêng bạn.'
+                    }
+                });
+            }
+
+            slides.push({
+                id: uid(), type: 'express', stage: 'E3', minutes: is90 ? 12 : 9,
+                title: 'Nhiệm vụ Thực chiến Chính (>60% STT)',
+                cue: `Bấm đồng hồ đếm ngược! ${includeStt ? 'Đảm bảo học viên trực tiếp nói/trình bày >60% thời lượng.' : ''}`
+            });
+
+            if (includeQuiz) {
+                slides.push({
+                    id: uid(), type: 'quiz', stage: 'E4', minutes: is90 ? 6 : 4,
+                    title: 'Kiểm tra nhanh • VipeSpeak-Arena Mini',
+                    cue: 'Chơi nhanh 3 câu trắc nghiệm chốt kiến thức và cộng thưởng +50 XP!'
+                });
+            }
+
+            slides.push(
+                {
+                    id: uid(), type: 'clinic', stage: 'E4', minutes: is90 ? 5 : 3,
+                    title: 'Error Clinic: Sửa lỗi học viên Việt Nam',
+                    cue: `Nhấn mạnh lỗi dễ mất điểm: "${pitfall}" và giao bài tập 3 phút (không chép phạt).`
+                },
+                {
+                    id: uid(), type: 'wrapup', stage: 'E4', minutes: is90 ? 4 : 2,
+                    title: 'Tổng kết Voice Time-Capsule & Gửi Zalo',
+                    cue: 'Mời học viên đọc câu tổng kết 20s và bấm Copy Báo cáo Zalo gửi ngay sau buổi học.'
+                }
+            );
+
+            currentLesson = {
+                schemaVersion: 'ic-dalat-4e-v2',
+                savedId: 'ls_' + Date.now(),
+                updatedAt: new Date().toLocaleString('vi-VN'),
+                classTag: (document.getElementById('inp-class-tag')?.value || '').trim(),
+                programId: preset.id,
+                programLabel: preset.label,
+                shortTag: preset.shortTag,
+                category: preset.category,
+                topic,
+                duration,
+                target,
+                focus,
+                vocab,
+                structures,
+                task,
+                pitfall,
+                options: { includeDalat, includeStt, includeQuiz },
+                strategyTitle: preset.strategyTitle,
+                strategyTips: preset.strategyTips,
+                quiz: buildDynamicQuiz(vocab, preset.id),
+                slides
+            };
+
+            currentSlideIdx = 0;
+            missingHiddenIdx = -1;
+            legoHiddenIdx = -1;
+            hideHintsFlag = false;
+            quizPickedState = {};
+            fillRevealedMap = {};
+            resetStudioTimer(preset.timerDefault);
+
+            renderAllOutputs();
+            if (showNotification) {
+                showToast(`Đã sinh ${slides.length} Slide (${getTotalPlannedMinutes()}/${duration} phút) cho lớp ${preset.label}!`);
+            }
+        }
+
+        function handleGenerateLesson(e) {
+            e.preventDefault();
+            generateLessonFromForm(true);
+        }
+
+        // =========================================================================
+        // 6. QUỸ THỜI GIAN THỰC (TIME BUDGET METER) & QUẢN LÝ SLIDE LINH HOẠT
+        // =========================================================================
+        function getTotalPlannedMinutes() {
+            if (!currentLesson || !Array.isArray(currentLesson.slides)) return 0;
+            return currentLesson.slides.reduce((sum, sl) => sum + (Number(sl.minutes) || 0), 0);
+        }
+
+        function renderTimeBudgetBar() {
+            if (!currentLesson) return;
+            const total = getTotalPlannedMinutes();
+            const target = Number(currentLesson.duration) || 90;
+            const pct = Math.min(100, Math.round((total / target) * 100));
+
+            const pill = document.getElementById('budget-status-pill');
+            const fill = document.getElementById('budget-progress-fill');
+            const countEl = document.getElementById('budget-slide-count');
+
+            if (countEl) {
+                countEl.textContent = `${currentLesson.slides.length} Slide hoạt động • Mục tiêu ${target} phút`;
+            }
+
+            if (total < target - 5) {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200';
+                pill.textContent = `${total} / ${target} phút (Thiếu ${target - total}p — Hãy bấm "+ Thêm hoạt động"!)`;
+                fill.className = 'h-full rounded-full transition-all duration-300 bg-amber-500';
+            } else if (total > target + 5) {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-100 text-rose-800 border border-rose-200';
+                pill.textContent = `${total} / ${target} phút (Dư ${total - target}p — Nên giảm phút hoặc bớt 1 slide)`;
+                fill.className = 'h-full rounded-full transition-all duration-300 bg-rose-500';
+            } else {
+                pill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200';
+                pill.textContent = `${total} / ${target} phút ✓ Đạt chuẩn thời lượng!`;
+                fill.className = 'h-full rounded-full transition-all duration-300 bg-emerald-500';
+            }
+            fill.style.width = `${pct}%`;
+        }
+
+        function adjustCurrentSlideMinutes(delta) {
+            if (!currentLesson || !currentLesson.slides[currentSlideIdx]) return;
+            const sl = currentLesson.slides[currentSlideIdx];
+            sl.minutes = Math.max(1, Math.min(45, (Number(sl.minutes) || 5) + delta));
+            renderAllOutputs();
+        }
+
+        function moveCurrentSlide(dir) {
+            if (!currentLesson) return;
+            const targetIdx = currentSlideIdx + dir;
+            if (targetIdx < 0 || targetIdx >= currentLesson.slides.length) return;
+            const arr = currentLesson.slides;
+            const tmp = arr[currentSlideIdx];
+            arr[currentSlideIdx] = arr[targetIdx];
+            arr[targetIdx] = tmp;
+            currentSlideIdx = targetIdx;
+            renderAllOutputs();
+            showToast(`Đã chuyển Slide sang vị trí số ${currentSlideIdx + 1}`, 'info');
+        }
+
+        function deleteCurrentSlide() {
+            if (!currentLesson) return;
+            if (currentLesson.slides.length <= 2) {
+                showToast('Bài giảng cần giữ lại tối thiểu 2 Slide!', 'error');
+                return;
+            }
+            const removed = currentLesson.slides.splice(currentSlideIdx, 1)[0];
+            currentSlideIdx = Math.max(0, Math.min(currentSlideIdx, currentLesson.slides.length - 1));
+            renderAllOutputs();
+            showToast(`Đã xóa hoạt động "${removed.title}"`, 'info');
+        }
+
+        // =========================================================================
+        // 7. MODAL THÊM HOẠT ĐỘNG LINH HOẠT (+ ADD ACTIVITY)
+        // =========================================================================
+        function openAddActivityModal() {
+            renderActivityTypeGrid();
+            selectActivityTemplate(selectedActivityType);
+            openModal('modal-add-activity');
+        }
+
+        function renderActivityTypeGrid() {
+            const grid = document.getElementById('activity-type-grid');
+            if (!grid) return;
+            grid.innerHTML = Object.values(ACTIVITY_TEMPLATES).map(t => {
+                const active = t.id === selectedActivityType;
+                return `
+                    <button type="button" onclick="selectActivityTemplate('${t.id}')" class="p-3 rounded-2xl border text-left transition-all ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : 'bg-white text-slate-700 border-slate-200 hover:bg-indigo-50'}">
+                        <div class="text-xl leading-none">${t.icon}</div>
+                        <p class="font-extrabold text-xs mt-1.5 truncate">${escapeHTML(t.label)}</p>
+                        <p class="text-[10px] opacity-80 truncate">${escapeHTML(t.short)}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function selectActivityTemplate(typeId) {
+            const tpl = ACTIVITY_TEMPLATES[typeId];
+            if (!tpl) return;
+            selectedActivityType = typeId;
+            renderActivityTypeGrid();
+
+            document.getElementById('act-title').value = tpl.defaultTitle;
+            document.getElementById('act-stage').value = tpl.defaultStage;
+            document.getElementById('act-minutes').value = tpl.defaultMinutes;
+            document.getElementById('act-cue').value = tpl.defaultCue;
+
+            const dyn = document.getElementById('act-dynamic-fields');
+            dyn.innerHTML = tpl.fields.map(f => {
+                if (f.type === 'textarea') {
+                    return `
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(f.label)}</label>
+                            <textarea id="act-f-${f.id}" rows="3" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">${escapeHTML(f.defaultVal)}</textarea>
+                        </div>
+                    `;
+                }
+                return `
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1">${escapeHTML(f.label)}</label>
+                        <input type="text" id="act-f-${f.id}" value="${escapeHTML(f.defaultVal)}" class="w-full px-3 py-2 text-xs border border-slate-200 rounded-xl bg-white focus:outline-none focus:border-indigo-500">
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function handleConfirmAddActivity(e) {
+            e.preventDefault();
+            if (!currentLesson) return;
+            const tpl = ACTIVITY_TEMPLATES[selectedActivityType];
+            if (!tpl) return;
+
+            const data = {};
+            tpl.fields.forEach(f => {
+                const el = document.getElementById(`act-f-${f.id}`);
+                data[f.id] = el ? el.value.trim() : '';
+            });
+
+            const newSlide = {
+                id: uid(),
+                type: tpl.id,
+                stage: document.getElementById('act-stage').value,
+                minutes: Math.max(1, Number(document.getElementById('act-minutes').value) || 10),
+                title: document.getElementById('act-title').value.trim() || tpl.defaultTitle,
+                cue: document.getElementById('act-cue').value.trim() || tpl.defaultCue,
+                data
+            };
+
+            const insertAtEnd = document.getElementById('act-insert-end').checked;
+            if (insertAtEnd) {
+                currentLesson.slides.push(newSlide);
+                currentSlideIdx = currentLesson.slides.length - 1;
+            } else {
+                currentLesson.slides.splice(currentSlideIdx + 1, 0, newSlide);
+                currentSlideIdx = currentSlideIdx + 1;
+            }
+
+            closeModal('modal-add-activity');
+            renderAllOutputs();
+            showToast(`Đã chèn hoạt động "${newSlide.title}" (+${newSlide.minutes} phút)!`);
+        }
+
+        // =========================================================================
+        // 8. RENDER TRÌNH CHIẾU SLIDE ĐỘNG (HỖ TRỢ CẢ 8 LOẠI HOẠT ĐỘNG TỰ THÊM)
+        // =========================================================================
+        function renderAllOutputs() {
+            if (!currentLesson) return;
+            renderTimeBudgetBar();
+            renderCurrentSlide();
+            renderPrintableLessonPlan();
+            renderZaloAndJsonExport();
+        }
+
+        function renderCurrentSlide() {
+            const L = currentLesson;
+            if (!L || !L.slides.length) return;
+            if (currentSlideIdx >= L.slides.length) currentSlideIdx = L.slides.length - 1;
+            const sl = L.slides[currentSlideIdx];
+
+            document.getElementById('slide-stage-tag').textContent = `Slide ${currentSlideIdx + 1}/${L.slides.length} • ${sl.stage}: ${sl.title}`;
+            document.getElementById('slide-time-tag').textContent = `${sl.minutes}p`;
+
+            const cueBox = document.getElementById('slide-teacher-cue');
+            const cueTxt = document.getElementById('slide-teacher-cue-text');
+            if (cueBox && cueTxt) {
+                cueBox.classList.toggle('hidden', !showTeacherCue);
+                cueTxt.innerHTML = `<strong>Gợi ý GV:</strong> ${escapeHTML(sl.cue || '')}`;
+            }
+
+            const dotsBar = document.getElementById('slide-dots-bar');
+            dotsBar.innerHTML = L.slides.map((item, i) => {
+                const active = i === currentSlideIdx;
+                const isBreak = item.stage === 'BREAK';
+                const cls = active
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : isBreak
+                        ? 'bg-amber-100 text-amber-800 hover:bg-amber-200'
+                        : 'bg-slate-100 text-slate-600 hover:bg-indigo-100';
+                return `<button type="button" onclick="goSlide(${i})" title="Slide ${i + 1}: ${escapeHTML(item.title)} (${item.minutes}p)" class="min-w-[28px] h-7 px-1.5 rounded-lg text-xs font-black transition-all ${cls}">${i + 1}</button>`;
+            }).join('');
+
+            document.getElementById('btn-prev-slide').disabled = currentSlideIdx === 0;
+            document.getElementById('btn-next-slide').disabled = currentSlideIdx === L.slides.length - 1;
+
+            const body = document.getElementById('slide-stage-body');
+            body.innerHTML = buildSlideHtml(L, sl);
+
+            if (sl.type === 'whiteboard') {
+                setTimeout(() => initSlideWhiteboard(sl.id), 30);
+            }
+        }
+
+        function buildSlideHtml(L, sl) {
+            const isYoung = L.programId === 'preschool' || L.programId === 'kids';
+            const cardThemes = [
+                'bg-emerald-50 border-emerald-200 hover:bg-emerald-100 text-emerald-800',
+                'bg-sky-50 border-sky-200 hover:bg-sky-100 text-sky-800',
+                'bg-amber-50 border-amber-200 hover:bg-amber-100 text-amber-800',
+                'bg-violet-50 border-violet-200 hover:bg-violet-100 text-violet-800',
+                'bg-rose-50 border-rose-200 hover:bg-rose-100 text-rose-800',
+                'bg-indigo-50 border-indigo-200 hover:bg-indigo-100 text-indigo-800'
+            ];
+
+            // --- CÁC SLIDE LÕI ---
+            if (sl.type === 'cover') {
+                return `
+                    <div class="rounded-3xl bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-8 text-center space-y-5 shadow-md">
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-xs font-bold text-amber-300">
+                            <span>IC Dalat (Since 2013)</span> • <span>${escapeHTML(L.shortTag)}</span>
+                        </div>
+                        <h2 class="text-2xl sm:text-3xl font-black tracking-tight leading-snug">${escapeHTML(L.topic)}</h2>
+                        <div class="flex flex-wrap justify-center gap-2 text-xs">
+                            <span class="px-3 py-1 rounded-xl bg-emerald-500/20 text-emerald-200 border border-emerald-400/30 font-semibold">🎯 Mục tiêu: ${escapeHTML(L.target)}</span>
+                            <span class="px-3 py-1 rounded-xl bg-sky-500/20 text-sky-200 border border-sky-400/30 font-semibold">📚 Trọng tâm: ${escapeHTML(L.focus)}</span>
+                            <span class="px-3 py-1 rounded-xl bg-amber-500/20 text-amber-200 border border-amber-400/30 font-semibold">⏱️ ${L.duration} phút (${L.slides.length} hoạt động)</span>
+                        </div>
+                        <div class="pt-2 flex flex-wrap justify-center gap-3">
+                            ${isYoung ? `
+                                <button type="button" onclick="awardStudioStar()" class="px-5 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm active:scale-95">
+                                    ⭐ Đập tay High-Five! (${studioStars}/10 ⭐)
+                                </button>
+                            ` : `
+                                <button type="button" onclick="speakText('Welcome to IC Dalat! Let us achieve our target today!')" class="px-5 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs sm:text-sm shadow-sm">
+                                    <i class="fa-solid fa-play mr-1.5"></i>Bắt đầu buổi học ngay
+                                </button>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'vocab') {
+                const colsClass = L.vocab.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-1 sm:grid-cols-2';
+                return `
+                    <div class="space-y-4">
+                        <div class="text-center">
+                            <h3 class="text-lg sm:text-xl font-black text-slate-900">Touch &amp; Say: ${L.vocab.length} Từ khóa Trọng tâm</h3>
+                            <p class="text-xs text-slate-500">Chạm từng thẻ để nghe phát âm chuẩn (đã hỗ trợ 4–8 từ cho buổi 90 phút)</p>
+                        </div>
+                        <div class="grid ${colsClass} gap-3">
+                            ${L.vocab.map((v, i) => `
+                                <button type="button" onclick="speakVocabByIdx(${i})" class="p-3.5 sm:p-4 rounded-2xl border-2 ${cardThemes[i % cardThemes.length]} flex flex-col items-center justify-center text-center gap-1 transition-all active:scale-95 shadow-xs">
+                                    <span class="text-3xl sm:text-4xl select-none">${escapeHTML(v.emoji)}</span>
+                                    <span class="font-black text-slate-900 text-sm sm:text-base mt-0.5">${escapeHTML(v.word)}</span>
+                                    ${v.ipa ? `<span class="text-[11px] font-mono text-slate-500">${escapeHTML(v.ipa)}</span>` : ''}
+                                    <span class="text-[11px] font-bold">${escapeHTML(v.meaning)} <i class="fa-solid fa-volume-high ml-1"></i></span>
+                                </button>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'lego') {
+                const colors = ['bg-indigo-600 text-white', 'bg-emerald-600 text-white', 'bg-amber-500 text-slate-950', 'bg-slate-800 text-white'];
+                return `
+                    <div class="space-y-4">
+                        <div>
+                            <h3 class="text-base sm:text-lg font-black text-slate-900">🧱 Cấu trúc &amp; Mẫu câu Ăn điểm</h3>
+                            <p class="text-xs text-slate-500">Bấm vào từng khối để nghe phát âm chuẩn &amp; ẩn/hiện kiểm tra trí nhớ</p>
+                        </div>
+                        <div class="space-y-3">
+                            ${L.structures.map((st, i) => {
+                                const hidden = legoHiddenIdx === i;
+                                return `
+                                    <button type="button" onclick="toggleStudioLego(${i})" class="w-full p-4 rounded-2xl text-left font-bold text-sm sm:text-base transition-all shadow-xs flex items-center justify-between gap-3 ${hidden ? 'bg-slate-100 text-slate-500 border-2 border-dashed border-slate-400' : colors[i % colors.length]}">
+                                        <span>${hidden ? '❓ [Đã che — Học viên hãy tự đọc lại câu này!]' : escapeHTML(st)}</span>
+                                        <i class="fa-solid ${hidden ? 'fa-eye' : 'fa-volume-high'} text-xs shrink-0 opacity-80"></i>
+                                    </button>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'missing') {
+                const displayVocab = L.vocab.slice(0, 6);
+                const colsClass = displayVocab.length > 4 ? 'grid-cols-2 sm:grid-cols-3' : 'grid-cols-2';
+                return `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-base sm:text-lg font-black text-slate-900">🔎 Phản xạ Nhanh: What's Missing?</h3>
+                                <p class="text-xs text-slate-500">Giấu ngẫu nhiên 1 thẻ để học viên nhớ lại từ và đặt 1 câu hoàn chỉnh</p>
+                            </div>
+                            <div class="flex gap-2">
+                                <button type="button" onclick="hideRandomStudioCard()" class="px-3 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold">🎲 Giấu ngẫu nhiên</button>
+                                <button type="button" onclick="revealStudioCards()" class="px-3 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold">Mở tất cả</button>
+                            </div>
+                        </div>
+                        <div class="grid ${colsClass} gap-3">
+                            ${displayVocab.map((v, i) => {
+                                const hidden = missingHiddenIdx === i;
+                                return `
+                                    <div class="p-4 rounded-2xl border-2 ${hidden ? 'border-dashed border-rose-400 bg-rose-50' : cardThemes[i % cardThemes.length]} flex flex-col items-center justify-center text-center gap-1 min-h-[105px]">
+                                        <span class="text-3xl sm:text-4xl">${hidden ? '❓' : escapeHTML(v.emoji)}</span>
+                                        <span class="font-black text-xs sm:text-sm text-slate-900">${hidden ? 'Từ nào vừa biến mất?' : escapeHTML(v.word)}</span>
+                                        ${hidden ? `<span class="text-[11px] text-rose-700 font-semibold">Gợi ý: ${escapeHTML(v.meaning)}</span>` : ''}
+                                    </div>
+                                `;
+                            }).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'strategy') {
+                return `
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl bg-indigo-50 border border-indigo-200 space-y-3">
+                            <span class="px-2.5 py-0.5 rounded-full bg-indigo-600 text-white text-[10px] font-extrabold uppercase">Bí quyết &amp; Chiến thuật • ${escapeHTML(L.shortTag)}</span>
+                            <h3 class="text-lg font-black text-slate-900">${escapeHTML(L.strategyTitle)}</h3>
+                            <ul class="space-y-2 text-xs sm:text-sm text-slate-700">
+                                ${L.strategyTips.map(tip => `
+                                    <li class="flex items-start gap-2">
+                                        <i class="fa-solid fa-circle-check text-emerald-600 mt-1 shrink-0"></i>
+                                        <span>${escapeHTML(tip)}</span>
+                                    </li>
+                                `).join('')}
+                            </ul>
+                        </div>
+                        ${L.options.includeDalat ? `
+                            <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 flex items-start gap-3 text-xs text-emerald-950">
+                                <span class="text-2xl shrink-0">🌲</span>
+                                <div>
+                                    <p class="font-extrabold text-emerald-900">Gợi ý gắn bối cảnh Đà Lạt – Lâm Đồng:</p>
+                                    <p class="mt-0.5 leading-relaxed">Khuyến khích học viên liên hệ ví dụ thật ở Đà Lạt / Đơn Dương để bài nói giàu cảm xúc và dễ nhớ hơn!</p>
+                                </div>
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'express') {
+                return `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="px-3 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">🗣️ THỰC CHIẾN NÓI / LÀM BÀI (&gt;60% STT)</span>
+                            <button type="button" onclick="toggleSlideHints()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold">
+                                ${hideHintsFlag ? '👁️ Hiện từ gợi ý' : '🙈 Ẩn gợi ý (Thử thách)'}
+                            </button>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-900 text-white space-y-2.5 shadow-sm">
+                            <p class="text-[11px] font-bold uppercase text-amber-300"><i class="fa-solid fa-flag-checkered mr-1"></i>Đề bài / Nhiệm vụ chính:</p>
+                            <p class="text-sm sm:text-base font-bold leading-relaxed">${escapeHTML(L.task)}</p>
+                            <p class="text-[11px] text-slate-300 pt-1">💡 Bấm nút <strong>Chạy</strong> trên đồng hồ ở góc trên để bấm giờ trình bày!</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-2">
+                            <p class="text-xs font-extrabold text-indigo-900">Khung từ khóa &amp; Mẫu câu hỗ trợ:</p>
+                            ${hideHintsFlag ? `
+                                <p class="text-xs text-slate-600 italic font-semibold">Đã ẩn gợi ý — Học viên tự tin trình bày hoàn toàn bằng trí nhớ!</p>
+                            ` : `
+                                <div class="flex flex-wrap gap-1.5">
+                                    ${L.vocab.map(v => `<span class="px-2.5 py-1 rounded-lg bg-white border border-indigo-200 text-xs font-bold text-indigo-800">${escapeHTML(v.emoji)} ${escapeHTML(v.word)}</span>`).join('')}
+                                </div>
+                                <p class="text-xs text-slate-700 italic pt-1">Mẫu mở đầu: "${escapeHTML(L.structures[0])}"</p>
+                            `}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'quiz') {
+                return `
+                    <div class="space-y-4">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-slate-900">🏆 Kiểm tra nhanh • VipeSpeak-Arena Mini</h3>
+                            <span class="px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[11px] font-extrabold">+50 XP</span>
+                        </div>
+                        <div class="space-y-3">
+                            ${L.quiz.map(item => `
+                                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-2">
+                                    <p class="text-xs sm:text-sm font-bold text-slate-900">${escapeHTML(item.q)}</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        ${item.opts.map(o => {
+                                            const pickedOk = quizPickedState[item.id] === true && o.ok;
+                                            return `
+                                                <button type="button" onclick="pickStudioQuiz('${item.id}', ${o.ok})" class="px-3 py-1.5 rounded-xl text-xs font-bold border transition-all ${pickedOk ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-slate-700 border-slate-300 hover:border-indigo-500'}">
+                                                    ${escapeHTML(o.l)}
+                                                </button>
+                                            `;
+                                        }).join('')}
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'clinic') {
+                return `
+                    <div class="space-y-4">
+                        <div class="p-5 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                            <span class="px-2.5 py-0.5 rounded-full bg-rose-600 text-white text-[10px] font-extrabold uppercase">Error Clinic • Sửa lỗi học viên Việt Nam</span>
+                            <h3 class="text-base sm:text-lg font-black text-rose-950">Lưu ý đặc biệt để không mất điểm oan!</h3>
+                            <p class="text-xs sm:text-sm text-rose-900 leading-relaxed font-medium">${escapeHTML(L.pitfall)}</p>
+                        </div>
+                        <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-2 text-xs">
+                            <p class="font-extrabold text-slate-900"><i class="fa-solid fa-stopwatch text-indigo-600 mr-1.5"></i>Bài tập 3 phút sau buổi học (Không chép phạt):</p>
+                            <p class="text-slate-700">1. Đọc to lại các từ khóa: <strong>${L.vocab.map(v => escapeHTML(v.word)).join(', ')}</strong>.</p>
+                            <p class="text-slate-700">2. Ghi âm 20 giây áp dụng mẫu câu: <em>"${escapeHTML(L.structures[0])}"</em>.</p>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'wrapup') {
+                return `
+                    <div class="rounded-3xl bg-gradient-to-br from-emerald-50 to-indigo-50 border-2 border-emerald-200 p-6 text-center space-y-4">
+                        <div class="text-5xl">🎙️🏆</div>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900">HOÀN THÀNH BUỔI HỌC XUẤT SẮC!</h3>
+                        <div class="p-3.5 rounded-2xl bg-white border border-indigo-200 max-w-lg mx-auto text-xs sm:text-sm font-bold text-slate-800 italic">
+                            "${escapeHTML(L.structures[0])}"
+                        </div>
+                        <div class="flex flex-wrap justify-center gap-2.5 pt-1">
+                            <button type="button" onclick="speakStructureByIdx(0)" class="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold">
+                                <i class="fa-solid fa-volume-high mr-1"></i>Nghe câu tổng kết
+                            </button>
+                            <button type="button" onclick="copyZaloSummary()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-extrabold shadow-sm">
+                                <i class="fa-regular fa-copy mr-1"></i>Copy Báo cáo Zalo ngay
+                            </button>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // --- 8 LOẠI SLIDE HOẠT ĐỘNG LINH HOẠT (TỰ THÊM HOẶC CÓ SẴN TRONG 90 PHÚT) ---
+            if (sl.type === 'energizer') {
+                return `
+                    <div class="rounded-3xl bg-gradient-to-br from-amber-50 to-orange-50 border-2 border-amber-200 p-6 text-center space-y-4">
+                        <div class="text-5xl animate-bounce">🎲⚡</div>
+                        <span class="px-3 py-1 rounded-full bg-amber-400 text-slate-950 text-xs font-black uppercase">Brain Break • ${sl.minutes} phút</span>
+                        <h3 class="text-xl sm:text-2xl font-black text-slate-900">${escapeHTML(sl.title)}</h3>
+                        <p class="text-sm font-semibold text-slate-700 max-w-xl mx-auto leading-relaxed">${escapeHTML(sl.data?.prompt || '')}</p>
+                        <button type="button" onclick="resetStudioTimer(${sl.minutes * 60}); toggleStudioTimer();" class="px-5 py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white text-xs font-extrabold shadow-sm">
+                            <i class="fa-solid fa-stopwatch mr-1.5"></i>Bấm giờ ${sl.minutes} phút ngay!
+                        </button>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'fillblanks') {
+                const raw = sl.data?.passage || '';
+                let blankIdx = 0;
+                const rendered = escapeHTML(raw).replace(/\[([^\]]+)\]/g, (_, ans) => {
+                    const key = `${sl.id}_${blankIdx++}`;
+                    const open = Boolean(fillRevealedMap[key]);
+                    return `<button type="button" onclick="toggleFillBlank('${key}')" class="inline-flex items-center px-2.5 py-0.5 mx-1 rounded-lg border-2 font-extrabold transition-all ${open ? 'bg-emerald-100 border-emerald-500 text-emerald-900' : 'bg-indigo-50 border-dashed border-indigo-400 text-indigo-700 hover:bg-indigo-100'}">${open ? ans : '_______ (?)'}</button>`;
+                });
+                return `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-slate-900">✍️ ${escapeHTML(sl.title)}</h3>
+                            <button type="button" onclick="revealAllFillBlanks('${sl.id}', ${blankIdx})" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">Mở tất cả đáp án</button>
+                        </div>
+                        <div class="p-6 rounded-2xl bg-slate-50 border-2 border-slate-200 text-base sm:text-lg leading-loose font-medium text-slate-800">
+                            ${rendered}
+                        </div>
+                        <p class="text-xs text-slate-500">💡 Bấm vào từng ô <strong>_______ (?)</strong> để bật hoặc ẩn đáp án khi chữa bài cùng học viên.</p>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'reading') {
+                const qs = String(sl.data?.questions || '').split('\n').map(x => x.trim()).filter(Boolean);
+                return `
+                    <div class="space-y-4">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <h3 class="text-base sm:text-lg font-black text-slate-900">📖 ${escapeHTML(sl.title)}</h3>
+                            <button type="button" onclick="speakSlidePassage('${sl.id}')" class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">
+                                <i class="fa-solid fa-volume-high mr-1"></i>Nghe đọc đoạn văn
+                            </button>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200 text-sm sm:text-base leading-relaxed text-slate-800 font-medium">
+                            ${escapeHTML(sl.data?.passage || '')}
+                        </div>
+                        ${qs.length ? `
+                            <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 text-xs sm:text-sm">
+                                <p class="font-extrabold text-indigo-900">Câu hỏi kiểm tra hiểu:</p>
+                                ${qs.map(q => `<p class="text-slate-800 font-medium">${escapeHTML(q)}</p>`).join('')}
+                            </div>
+                        ` : ''}
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'debate') {
+                const forList = String(sl.data?.forPoints || '').split('\n').filter(Boolean);
+                const againstList = String(sl.data?.againstPoints || '').split('\n').filter(Boolean);
+                return `
+                    <div class="space-y-4">
+                        <div class="p-4 rounded-2xl bg-slate-900 text-white text-center space-y-1">
+                            <span class="text-[10px] font-bold uppercase text-amber-300">⚔️ Debate Motion</span>
+                            <h3 class="text-base sm:text-lg font-black">"${escapeHTML(sl.data?.motion || sl.title)}"</h3>
+                        </div>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                            <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 space-y-2">
+                                <p class="text-xs font-black text-emerald-800 uppercase"><i class="fa-solid fa-thumbs-up mr-1"></i>Phe Ủng hộ (FOR)</p>
+                                <ul class="space-y-1.5 text-xs text-slate-700 font-medium">
+                                    ${forList.map(p => `<li>• ${escapeHTML(p)}</li>`).join('')}
+                                </ul>
+                            </div>
+                            <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 space-y-2">
+                                <p class="text-xs font-black text-rose-800 uppercase"><i class="fa-solid fa-thumbs-down mr-1"></i>Phe Phản biện (AGAINST)</p>
+                                <ul class="space-y-1.5 text-xs text-slate-700 font-medium">
+                                    ${againstList.map(p => `<li>• ${escapeHTML(p)}</li>`).join('')}
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'whiteboard') {
+                return `
+                    <div class="space-y-3 flex-1 flex flex-col">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <div>
+                                <h3 class="text-sm sm:text-base font-black text-slate-900">🎨 ${escapeHTML(sl.title)}</h3>
+                                <p class="text-[11px] text-slate-500">${escapeHTML(sl.data?.prompt || '')}</p>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="setMiniWbColor('#4f46e5')" class="w-5 h-5 rounded-full bg-indigo-600"></button>
+                                <button type="button" onclick="setMiniWbColor('#e11d48')" class="w-5 h-5 rounded-full bg-rose-600"></button>
+                                <button type="button" onclick="setMiniWbColor('#059669')" class="w-5 h-5 rounded-full bg-emerald-600"></button>
+                                <button type="button" onclick="setMiniWbColor('#0f172a')" class="w-5 h-5 rounded-full bg-slate-900"></button>
+                                <button type="button" onclick="clearMiniWb('${sl.id}')" class="ml-1 px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold">Xóa bảng</button>
+                            </div>
+                        </div>
+                        <div id="mini-wb-wrap-${sl.id}" class="flex-1 min-h-[280px] rounded-2xl border-2 border-dashed border-slate-300 bg-white overflow-hidden touch-none">
+                            <canvas id="mini-wb-canvas-${sl.id}" class="block w-full h-full cursor-crosshair"></canvas>
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'discussion') {
+                const qs = String(sl.data?.questions || '').split('\n').map(x => x.trim()).filter(Boolean);
+                return `
+                    <div class="space-y-4">
+                        <h3 class="text-base sm:text-lg font-black text-slate-900">🗣️ ${escapeHTML(sl.title)}</h3>
+                        <div class="space-y-2.5">
+                            ${qs.map(q => `
+                                <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 font-bold text-sm text-slate-900">
+                                    ${escapeHTML(q)}
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            if (sl.type === 'resource') {
+                const url = sl.data?.url || 'https://arena.icdalat.edu.vn';
+                return `
+                    <div class="rounded-3xl bg-slate-900 text-white p-6 text-center space-y-4">
+                        <div class="text-5xl">🎬🎮</div>
+                        <h3 class="text-xl font-black">${escapeHTML(sl.title)}</h3>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-lg mx-auto">${escapeHTML(sl.data?.prompt || '')}</p>
+                        <a href="${escapeHTML(url)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-sm shadow-md transition-all">
+                            <i class="fa-solid fa-arrow-up-right-from-square"></i>
+                            <span>Mở tài nguyên / Trò chơi ngay</span>
+                        </a>
+                        <p class="text-[11px] text-slate-400 font-mono truncate">${escapeHTML(url)}</p>
+                    </div>
+                `;
+            }
+
+            // Custom Slide
+            return `
+                <div class="p-6 rounded-3xl bg-slate-50 border-2 border-slate-200 space-y-3">
+                    <h3 class="text-lg font-black text-slate-900">📝 ${escapeHTML(sl.title)}</h3>
+                    <div class="text-sm sm:text-base text-slate-800 whitespace-pre-line leading-relaxed font-medium">${escapeHTML(sl.data?.content || '')}</div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 9. MINI WHITEBOARD ENGINE CHO SLIDE BẢNG TRẮNG
+        // =========================================================================
+        function initSlideWhiteboard(slideId) {
+            const wrap = document.getElementById(`mini-wb-wrap-${slideId}`);
+            const canvas = document.getElementById(`mini-wb-canvas-${slideId}`);
+            if (!wrap || !canvas) return;
+            const rect = wrap.getBoundingClientRect();
+            const dpr = window.devicePixelRatio || 1;
+            canvas.width = Math.max(300, Math.round(rect.width * dpr));
+            canvas.height = Math.max(260, Math.round(rect.height * dpr));
+
+            if (!wbStrokesBySlide[slideId]) wbStrokesBySlide[slideId] = [];
+
+            const getPos = (evt) => {
+                const r = canvas.getBoundingClientRect();
+                const cx = evt.touches ? evt.touches[0].clientX : evt.clientX;
+                const cy = evt.touches ? evt.touches[0].clientY : evt.clientY;
+                return { x: (cx - r.left) / Math.max(1, r.width), y: (cy - r.top) / Math.max(1, r.height) };
+            };
+
+            const start = (evt) => {
+                if (evt.touches) evt.preventDefault();
+                wbIsDrawing = true;
+                wbCurrentStroke = { color: wbPenColor, points: [getPos(evt)] };
+                wbStrokesBySlide[slideId].push(wbCurrentStroke);
+                redrawMiniWb(slideId);
+            };
+            const move = (evt) => {
+                if (!wbIsDrawing || !wbCurrentStroke) return;
+                if (evt.touches) evt.preventDefault();
+                wbCurrentStroke.points.push(getPos(evt));
+                redrawMiniWb(slideId);
+            };
+            const end = () => { wbIsDrawing = false; wbCurrentStroke = null; };
+
+            canvas.onmousedown = start;
+            canvas.onmousemove = move;
+            window.addEventListener('mouseup', end);
+            canvas.ontouchstart = start;
+            canvas.ontouchmove = move;
+            canvas.ontouchend = end;
+
+            redrawMiniWb(slideId);
+        }
+
+        function redrawMiniWb(slideId) {
+            const canvas = document.getElementById(`mini-wb-canvas-${slideId}`);
+            if (!canvas) return;
+            const ctx = canvas.getContext('2d');
+            const dpr = window.devicePixelRatio || 1;
+            const w = canvas.width / dpr;
+            const h = canvas.height / dpr;
+            ctx.save();
+            ctx.scale(dpr, dpr);
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            ctx.lineWidth = 4;
+
+            (wbStrokesBySlide[slideId] || []).forEach(st => {
+                if (!st.points.length) return;
+                ctx.beginPath();
+                ctx.strokeStyle = st.color;
+                ctx.moveTo(st.points[0].x * w, st.points[0].y * h);
+                for (let i = 1; i < st.points.length; i++) ctx.lineTo(st.points[i].x * w, st.points[i].y * h);
+                ctx.stroke();
+            });
+            ctx.restore();
+        }
+
+        function setMiniWbColor(hex) { wbPenColor = hex; }
+        function clearMiniWb(slideId) { wbStrokesBySlide[slideId] = []; redrawMiniWb(slideId); }
+
+        // =========================================================================
+        // 10. RENDER GIÁO ÁN 4E BẢN IN (PDF) & ZALO / JSON
+        // =========================================================================
+        function renderPrintableLessonPlan() {
+            const L = currentLesson;
+            const container = document.getElementById('printable-lesson-plan');
+            if (!L || !container) return;
+
+            container.innerHTML = `
+                <div class="border-b-2 border-slate-900 pb-4">
+                    <p class="text-[11px] font-black uppercase tracking-widest text-indigo-700">HỆ THỐNG ANH NGỮ IC DALAT (SINCE 2013)</p>
+                    <h2 class="text-xl font-black text-slate-900 mt-1">GIÁO ÁN GIẢNG DẠY CHUẨN 4E: ${escapeHTML(L.topic)}</h2>
+                    <p class="text-xs text-slate-600 mt-1">Chương trình: <strong>${escapeHTML(L.programLabel)}</strong> • Mục tiêu: <strong>${escapeHTML(L.target)}</strong> • Tổng thời lượng: <strong>${getTotalPlannedMinutes()}/${L.duration} phút (${L.slides.length} hoạt động)</strong></p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200 space-y-1.5">
+                        <p class="font-extrabold text-slate-900 text-xs uppercase">1. Trọng tâm kiến thức</p>
+                        <p class="text-xs text-slate-700"><strong>Kỹ năng:</strong> ${escapeHTML(L.focus)}</p>
+                        <p class="text-xs text-slate-700"><strong>Từ khóa (${L.vocab.length}):</strong> ${L.vocab.map(v => `${escapeHTML(v.word)} (${escapeHTML(v.meaning)})`).join(' • ')}</p>
+                    </div>
+                    <div class="p-3.5 rounded-2xl bg-rose-50/70 border border-rose-200 space-y-1.5">
+                        <p class="font-extrabold text-rose-900 text-xs uppercase">2. Lưu ý lỗi học viên Việt Nam</p>
+                        <p class="text-xs text-rose-900">${escapeHTML(L.pitfall)}</p>
+                    </div>
+                </div>
+
+                <div class="overflow-x-auto">
+                    <table class="w-full text-left border-collapse border border-slate-200 text-xs">
+                        <thead>
+                            <tr class="bg-slate-100 text-slate-700 font-bold">
+                                <th class="p-2.5 border border-slate-200 w-24">Slide / 4E</th>
+                                <th class="p-2.5 border border-slate-200 w-16 text-center">Phút</th>
+                                <th class="p-2.5 border border-slate-200">Hoạt động &amp; Hướng dẫn Giáo viên</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${L.slides.map((sl, i) => `
+                                <tr>
+                                    <td class="p-2.5 border border-slate-200 font-bold text-indigo-900">Slide ${i + 1}<br><span class="text-[10px] text-slate-500">${escapeHTML(sl.stage)}</span></td>
+                                    <td class="p-2.5 border border-slate-200 text-center font-mono font-bold">${sl.minutes}p</td>
+                                    <td class="p-2.5 border border-slate-200">
+                                        <p class="font-bold text-slate-900">${escapeHTML(sl.title)}</p>
+                                        <p class="text-slate-600 mt-0.5">${escapeHTML(sl.cue || '')}</p>
+                                    </td>
+                                </tr>
+                            `).join('')}
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-indigo-50/70 border border-indigo-200 space-y-1.5 text-xs">
+                    <p class="font-extrabold text-indigo-950 uppercase">📌 Phiếu nhiệm vụ học viên (Student Mission Sheet)</p>
+                    <p>• <strong>Mẫu câu cần nhớ:</strong> ${L.structures.map(s => `"${escapeHTML(s)}"`).join(' | ')}</p>
+                    <p>• <strong>Bài tập 3 phút tại nhà:</strong> Thu âm 20s vận dụng ít nhất 2 từ khóa mới và ôn tập thêm trên <em>VipeSpeak-Arena</em>.</p>
+                </div>
+            `;
+        }
+
+        function renderZaloAndJsonExport() {
+            const L = currentLesson;
+            if (!L) return;
+
+            const vocabSummary = L.vocab.map(v => v.word).join(', ');
+            const zaloText = [
+                `📌 BÁO CÁO BUỔI HỌC — ANH NGỮ IC DALAT (SINCE 2013)`,
+                `📚 Chương trình: ${L.programLabel} (${L.target})`,
+                `📖 Bài học hôm nay: ${L.topic} (${L.duration} phút)`,
+                `🎯 Trọng tâm: ${L.focus}`,
+                ``,
+                `🌟 Nội dung đã chinh phục:`,
+                `• Từ khóa vàng (${L.vocab.length} từ): ${vocabSummary}`,
+                `• Mẫu câu trọng tâm: "${L.structures[0]}"`,
+                `• Thực chiến: ${L.task}`,
+                ``,
+                `💡 Lưu ý rèn thêm ở nhà (3 phút):`,
+                `• ${L.pitfall}`,
+                `• Ôn lại bài và tích thêm điểm XP trên VipeSpeak-Arena nhé! 💙`
+            ].join('\n');
+
+            const zaloEl = document.getElementById('export-zalo-text');
+            if (zaloEl) zaloEl.value = zaloText;
+
+            const jsonEl = document.getElementById('export-json-code');
+            if (jsonEl) jsonEl.textContent = JSON.stringify(L, null, 2);
+        }
+
+        // =========================================================================
+        // 11. KHO BÀI GIẢNG CÁ NHÂN (LOCALSTORAGE) — KHÔNG MẤT KHI F5
+        // =========================================================================
+        function getSavedLibrary() {
+            try {
+                const raw = localStorage.getItem(LIBRARY_STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function updateSavedCountBadge() {
+            const badge = document.getElementById('saved-count-badge');
+            if (badge) badge.textContent = getSavedLibrary().length;
+        }
+
+        function saveCurrentLessonToLibrary() {
+            if (!currentLesson) return;
+            const list = getSavedLibrary();
+            currentLesson.updatedAt = new Date().toLocaleString('vi-VN');
+            const idx = list.findIndex(x => x.savedId === currentLesson.savedId);
+            if (idx >= 0) list[idx] = currentLesson;
+            else list.unshift(currentLesson);
+            try {
+                localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(list.slice(0, 25)));
+                updateSavedCountBadge();
+                showToast(`Đã lưu bài giảng "${currentLesson.topic}" vào Kho của tôi!`);
+            } catch (err) {
+                showToast('Không thể lưu vào trình duyệt (hết dung lượng lưu trữ).', 'error');
+            }
+        }
+
+        function openSavedLibraryModal() {
+            const list = getSavedLibrary();
+            const box = document.getElementById('saved-library-list');
+            if (!list.length) {
+                box.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Chưa có bài giảng nào được lưu. Bấm nút <strong>Lưu bài</strong> trên thanh công cụ để lưu giáo án hiện tại!</p>`;
+            } else {
+                box.innerHTML = list.map((item, i) => `
+                    <div class="p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <p class="font-bold text-slate-900 text-xs sm:text-sm truncate">${escapeHTML(item.topic)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">${escapeHTML(item.programLabel)} • ${item.duration}p • ${item.slides?.length || 0} slide • ${escapeHTML(item.updatedAt || '')}</p>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="loadLessonFromLibrary(${i})" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Mở</button>
+                            <button type="button" onclick="deleteLessonFromLibrary(${i})" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50"><i class="fa-regular fa-trash-can"></i></button>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            openModal('modal-saved-library');
+        }
+
+        function loadLessonFromLibrary(index) {
+            const list = getSavedLibrary();
+            const item = list[index];
+            if (!item) return;
+            currentLesson = item;
+            activeProgramId = item.programId || 'ielts';
+            renderProgramSelector();
+            syncFormFromLesson(item);
+            currentSlideIdx = 0;
+            closeModal('modal-saved-library');
+            renderAllOutputs();
+            showToast(`Đã mở bài giảng "${item.topic}"!`);
+        }
+
+        function deleteLessonFromLibrary(index) {
+            const list = getSavedLibrary();
+            list.splice(index, 1);
+            localStorage.setItem(LIBRARY_STORAGE_KEY, JSON.stringify(list));
+            updateSavedCountBadge();
+            openSavedLibraryModal();
+        }
+
+        function syncFormFromLesson(L) {
+            document.getElementById('inp-topic').value = L.topic || '';
+            document.getElementById('inp-duration').value = String(L.duration || 90);
+            document.getElementById('inp-target').value = L.target || '';
+            document.getElementById('inp-focus').value = L.focus || '';
+            if (Array.isArray(L.vocab)) {
+                document.getElementById('inp-vocab').value = L.vocab.map(v => `${v.emoji || '🌟'} | ${v.word} | ${v.ipa || ''} | ${v.meaning}`).join('\n');
+            }
+            if (Array.isArray(L.structures)) {
+                document.getElementById('inp-structures').value = L.structures.join('\n');
+            }
+            document.getElementById('inp-task').value = L.task || '';
+            document.getElementById('inp-pitfall').value = L.pitfall || '';
+            const tagEl = document.getElementById('inp-class-tag');
+            if (tagEl) tagEl.value = L.classTag || '';
+        }
+
+        // =========================================================================
+        // 11B. KẾT NỐI KHO CLOUD 2 NGĂN ĐỘC LẬP TRÊN SUPABASE (ic_lessons)
+        // =========================================================================
+        async function initStudioCloudAuth() {
+            if (!sbStudio) return;
+            try {
+                const { data: { session } } = await sbStudio.auth.getSession();
+                if (session?.user) {
+                    await loadStudioCloudProfile(session.user);
+                } else {
+                    renderCloudAuthUI();
+                }
+            } catch (err) {
+                console.warn('Studio cloud auth init error:', err);
+            }
+        }
+
+        async function loadStudioCloudProfile(user) {
+            cloudUser = user;
+            const { data: roleRow } = await sbStudio
+                .from('ic_user_roles')
+                .select('full_name, role, branch_id')
+                .eq('user_id', user.id)
+                .eq('is_active', true)
+                .maybeSingle();
+
+            cloudProfile = roleRow || { full_name: user.email, role: 'teacher' };
+            renderCloudAuthUI();
+            await fetchCloudLessons(true);
+        }
+
+        function renderCloudAuthUI() {
+            const isLoggedIn = Boolean(cloudUser);
+            const isDir = cloudProfile?.role === 'director';
+
+            const authLabel = document.getElementById('cloud-auth-label');
+            const btnLib = document.getElementById('btn-cloud-library');
+            const btnSave = document.getElementById('btn-cloud-save');
+            const dirVisWrap = document.getElementById('director-visibility-wrap');
+            const loginForm = document.getElementById('form-studio-login');
+            const loggedBox = document.getElementById('studio-logged-in-box');
+
+            if (authLabel) {
+                authLabel.textContent = isLoggedIn
+                    ? `${isDir ? '👑 ' : '👤 '}${(cloudProfile?.full_name || 'GV').split(' ').slice(-2).join(' ')}`
+                    : 'Đăng nhập GV';
+            }
+            if (btnLib) btnLib.classList.toggle('hidden', !isLoggedIn);
+            if (btnSave) btnSave.classList.toggle('hidden', !isLoggedIn);
+            if (dirVisWrap) dirVisWrap.classList.toggle('hidden', !isDir);
+
+            if (loginForm && loggedBox) {
+                loginForm.classList.toggle('hidden', isLoggedIn);
+                loggedBox.classList.toggle('hidden', !isLoggedIn);
+                if (isLoggedIn) {
+                    document.getElementById('studio-user-name').textContent = cloudProfile?.full_name || cloudUser.email;
+                    document.getElementById('studio-user-role-desc').textContent = isDir
+                        ? 'Vai trò: Giám đốc — Toàn quyền quản lý Kho chuẩn IC Dalat & xem bài giảng các GV.'
+                        : 'Vai trò: Giáo viên — Kho riêng hoàn toàn độc lập, không bị lẫn với bài của GV khác.';
+                }
+            }
+        }
+
+        function openCloudAuthModal() {
+            renderCloudAuthUI();
+            openModal('modal-cloud-auth');
+        }
+
+        async function handleStudioCloudLogin(e) {
+            e.preventDefault();
+            if (!sbStudio) return;
+            const email = document.getElementById('studio-login-email').value.trim();
+            const password = document.getElementById('studio-login-password').value;
+            const errEl = document.getElementById('studio-login-err');
+            const btn = document.getElementById('btn-studio-login-submit');
+
+            errEl.classList.add('hidden');
+            btn.disabled = true;
+            btn.textContent = 'Đang xác thực...';
+
+            const { data, error } = await sbStudio.auth.signInWithPassword({ email, password });
+            btn.disabled = false;
+            btn.textContent = 'Đăng nhập & Mở Kho riêng';
+
+            if (error) {
+                errEl.textContent = 'Sai email hoặc mật khẩu tài khoản IC Dalat.';
+                errEl.classList.remove('hidden');
+                return;
+            }
+            await loadStudioCloudProfile(data.user);
+            closeModal('modal-cloud-auth');
+            showToast(`Xin chào ${cloudProfile?.full_name}! Kho bài giảng riêng của bạn đã sẵn sàng.`);
+        }
+
+        async function handleStudioCloudLogout() {
+            if (!sbStudio) return;
+            await sbStudio.auth.signOut();
+            cloudUser = null;
+            cloudProfile = null;
+            cloudLessonsCache = [];
+            currentCloudLessonId = null;
+            renderCloudAuthUI();
+            closeModal('modal-cloud-auth');
+            showToast('Đã đăng xuất khỏi IC Dalat Cloud.', 'info');
+        }
+
+        async function fetchCloudLessons(silent = false) {
+            if (!sbStudio || !cloudUser) return;
+            const { data, error } = await sbStudio
+                .from('ic_lessons')
+                .select('*')
+                .order('updated_at', { ascending: false });
+
+            if (error) {
+                if (!silent) showToast('Chưa tải được Kho Cloud (hãy chạy tệp sql_kho_bai_giang_doc_lap.sql trên Supabase trước).', 'error');
+                return;
+            }
+            cloudLessonsCache = data || [];
+            renderCloudLibraryList();
+        }
+
+        async function saveCurrentLessonToCloud() {
+            if (!sbStudio || !cloudUser) {
+                openCloudAuthModal();
+                return;
+            }
+            if (!currentLesson) return;
+
+            const isDir = cloudProfile?.role === 'director';
+            const classTag = (document.getElementById('inp-class-tag')?.value || '').trim();
+            const visibility = isDir
+                ? (document.getElementById('inp-cloud-visibility')?.value || 'private')
+                : 'private';
+
+            currentLesson.classTag = classTag;
+            currentLesson.updatedAt = new Date().toLocaleString('vi-VN');
+
+            const existingRow = currentCloudLessonId
+                ? cloudLessonsCache.find(r => r.id === currentCloudLessonId)
+                : null;
+            const canUpdateExisting = Boolean(
+                existingRow && (isDir || (existingRow.created_by === cloudUser.id && existingRow.visibility === 'private'))
+            );
+
+            const payload = {
+                author_name: cloudProfile?.full_name || cloudUser.email,
+                visibility,
+                class_tag: classTag,
+                program_id: currentLesson.programId,
+                program_label: currentLesson.programLabel,
+                topic: currentLesson.topic,
+                duration: Number(currentLesson.duration) || 90,
+                lesson_json: currentLesson,
+                updated_at: new Date().toISOString()
+            };
+
+            let res;
+            if (canUpdateExisting) {
+                res = await sbStudio.from('ic_lessons').update(payload).eq('id', currentCloudLessonId).select().single();
+            } else {
+                res = await sbStudio.from('ic_lessons').insert({ created_by: cloudUser.id, ...payload }).select().single();
+            }
+
+            if (res.error) {
+                showToast('Lỗi lưu lên Cloud: ' + res.error.message, 'error');
+                return;
+            }
+
+            currentCloudLessonId = res.data.id;
+            await fetchCloudLessons(true);
+            showToast(
+                visibility === 'official'
+                    ? `Đã lưu "${currentLesson.topic}" vào 🌟 Kho chuẩn IC Dalat!`
+                    : `Đã lưu "${currentLesson.topic}" vào 👤 Kho riêng của bạn!`
+            );
+        }
+
+        function openCloudLibraryModal() {
+            if (!cloudUser) { openCloudAuthModal(); return; }
+            openModal('modal-cloud-library');
+            fetchCloudLessons();
+        }
+
+        function switchCloudLibTab(tab) {
+            activeCloudLibTab = tab === 'official' ? 'official' : 'private';
+            document.querySelectorAll('.clib-tab-btn').forEach(btn => {
+                const active = btn.dataset.clibTab === activeCloudLibTab;
+                btn.className = active
+                    ? 'clib-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white transition-all'
+                    : 'clib-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-600 hover:text-slate-900 transition-all';
+            });
+            renderCloudLibraryList();
+        }
+
+        function renderCloudLibraryList() {
+            const box = document.getElementById('cloud-library-list');
+            if (!box || !cloudUser) return;
+
+            const isDir = cloudProfile?.role === 'director';
+            const privateList = cloudLessonsCache.filter(r => r.visibility === 'private' && (r.created_by === cloudUser.id || isDir));
+            const officialList = cloudLessonsCache.filter(r => r.visibility === 'official');
+
+            const cPriv = document.getElementById('clib-count-private');
+            const cOff = document.getElementById('clib-count-official');
+            if (cPriv) cPriv.textContent = privateList.length;
+            if (cOff) cOff.textContent = officialList.length;
+
+            const list = activeCloudLibTab === 'official' ? officialList : privateList;
+
+            if (!list.length) {
+                box.innerHTML = `<p class="text-center text-xs text-slate-400 py-10">${activeCloudLibTab === 'official' ? 'Chưa có bài giảng nào trong Kho chuẩn IC Dalat.' : 'Kho riêng của bạn chưa có bài nào. Bấm nút <strong>Lưu Cloud</strong> trên góc phải để lưu bài đang soạn!'}</p>`;
+                return;
+            }
+
+            box.innerHTML = list.map(row => {
+                const isMine = row.created_by === cloudUser.id;
+                const canDelete = isDir || (isMine && row.visibility === 'private');
+                const slidesCount = Array.isArray(row.lesson_json?.slides) ? row.lesson_json.slides.length : 0;
+
+                return `
+                    <div class="p-3.5 rounded-2xl border ${row.visibility === 'official' ? 'border-amber-200 bg-amber-50/40' : 'border-slate-200 bg-slate-50'} flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-1.5 flex-wrap">
+                                ${row.class_tag ? `<span class="px-2 py-0.5 rounded-md bg-indigo-100 text-indigo-800 text-[10px] font-extrabold">${escapeHTML(row.class_tag)}</span>` : ''}
+                                <span class="px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 text-[10px] font-bold">${escapeHTML(row.program_label || row.program_id)} • ${row.duration}p</span>
+                            </div>
+                            <p class="font-bold text-slate-900 text-xs sm:text-sm mt-1 truncate">${escapeHTML(row.topic)}</p>
+                            <p class="text-[11px] text-slate-500 mt-0.5">Tác giả: <strong>${escapeHTML(row.author_name || 'GV IC Dalat')}</strong> • ${slidesCount} slide</p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                            <button type="button" onclick="openCloudLessonInStudio('${row.id}')" class="px-3 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Mở sửa/dạy</button>
+                            ${row.visibility === 'official' ? `<button type="button" onclick="cloneCloudLessonToPrivate('${row.id}')" title="Tạo bản sao riêng để tùy biến không ảnh hưởng bản gốc" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold">📋 Bản sao riêng</button>` : ''}
+                            ${isDir && row.visibility === 'private' ? `<button type="button" onclick="toggleOfficialStatus('${row.id}', 'official')" class="px-2.5 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-slate-950 text-xs font-bold">🌟 Duyệt chuẩn</button>` : ''}
+                            ${isDir && row.visibility === 'official' ? `<button type="button" onclick="toggleOfficialStatus('${row.id}', 'private')" class="px-2.5 py-1.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-700 text-xs font-bold">Gỡ chuẩn</button>` : ''}
+                            ${canDelete ? `<button type="button" onclick="deleteCloudLesson('${row.id}')" class="p-1.5 rounded-lg text-rose-500 hover:bg-rose-50" title="Xóa bài này"><i class="fa-regular fa-trash-can"></i></button>` : ''}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function openCloudLessonInStudio(rowId) {
+            const row = cloudLessonsCache.find(r => r.id === rowId);
+            if (!row || !row.lesson_json) return;
+            currentCloudLessonId = row.id;
+            currentLesson = JSON.parse(JSON.stringify(row.lesson_json));
+            currentLesson.classTag = row.class_tag || '';
+            activeProgramId = currentLesson.programId || 'ielts';
+            renderProgramSelector();
+            syncFormFromLesson(currentLesson);
+            const visSel = document.getElementById('inp-cloud-visibility');
+            if (visSel) visSel.value = row.visibility || 'private';
+            currentSlideIdx = 0;
+            closeModal('modal-cloud-library');
+            renderAllOutputs();
+            showToast(`Đã mở bài "${row.topic}" từ Cloud!`);
+        }
+
+        async function cloneCloudLessonToPrivate(rowId) {
+            const row = cloudLessonsCache.find(r => r.id === rowId);
+            if (!row || !sbStudio || !cloudUser) return;
+            const clonedJson = JSON.parse(JSON.stringify(row.lesson_json));
+            const newTopic = `${row.topic} (Bản riêng)`;
+            clonedJson.topic = newTopic;
+
+            const { data, error } = await sbStudio.from('ic_lessons').insert({
+                created_by: cloudUser.id,
+                author_name: cloudProfile?.full_name || cloudUser.email,
+                visibility: 'private',
+                class_tag: row.class_tag || '',
+                program_id: row.program_id,
+                program_label: row.program_label,
+                topic: newTopic,
+                duration: row.duration,
+                lesson_json: clonedJson
+            }).select().single();
+
+            if (error) { showToast('Lỗi tạo bản sao: ' + error.message, 'error'); return; }
+            await fetchCloudLessons(true);
+            switchCloudLibTab('private');
+            openCloudLessonInStudio(data.id);
+            showToast('Đã tạo bản sao vào 👤 Kho riêng của bạn! Bạn có thể thoải mái chỉnh sửa.');
+        }
+
+        async function toggleOfficialStatus(rowId, newVis) {
+            if (!sbStudio || cloudProfile?.role !== 'director') return;
+            const { error } = await sbStudio.from('ic_lessons').update({ visibility: newVis, updated_at: new Date().toISOString() }).eq('id', rowId);
+            if (error) { showToast('Lỗi cập nhật trạng thái: ' + error.message, 'error'); return; }
+            await fetchCloudLessons(true);
+            showToast(newVis === 'official' ? 'Đã duyệt bài lên 🌟 Kho chuẩn IC Dalat!' : 'Đã chuyển bài về ngăn riêng tư.', 'info');
+        }
+
+        async function deleteCloudLesson(rowId) {
+            if (!sbStudio) return;
+            const { error } = await sbStudio.from('ic_lessons').delete().eq('id', rowId);
+            if (error) { showToast('Không thể xóa bài này: ' + error.message, 'error'); return; }
+            if (currentCloudLessonId === rowId) currentCloudLessonId = null;
+            await fetchCloudLessons(true);
+            showToast('Đã xóa bài giảng khỏi Cloud.', 'info');
+        }
+
+        // =========================================================================
+        // 12. ĐIỀU KHIỂN TƯƠNG TÁC, ĐỒNG HỒ & XUẤT/NHẬP
+        // =========================================================================
+        function switchOutputTab(tab) {
+            activeOutputTab = tab;
+            document.querySelectorAll('.out-tab-btn').forEach(btn => {
+                const active = btn.dataset.outTab === tab;
+                btn.className = active
+                    ? 'out-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white shadow-sm transition-all'
+                    : 'out-tab-btn px-3.5 py-1.5 rounded-xl text-xs font-semibold text-slate-300 hover:text-white transition-all';
+            });
+            document.getElementById('out-panel-slides').classList.toggle('hidden', tab !== 'slides');
+            document.getElementById('out-panel-plan').classList.toggle('hidden', tab !== 'plan');
+            document.getElementById('out-panel-export').classList.toggle('hidden', tab !== 'export');
+        }
+
+        function goSlide(idx) {
+            if (!currentLesson) return;
+            currentSlideIdx = Math.max(0, Math.min(currentLesson.slides.length - 1, idx));
+            renderCurrentSlide();
+        }
+        function prevSlide() { goSlide(currentSlideIdx - 1); }
+        function nextSlide() { goSlide(currentSlideIdx + 1); }
+
+        function toggleTeacherCue() {
+            showTeacherCue = !showTeacherCue;
+            const btn = document.getElementById('btn-toggle-cue');
+            if (btn) {
+                btn.innerHTML = showTeacherCue
+                    ? '<i class="fa-solid fa-chalkboard-user mr-1"></i>Ẩn gợi ý GV'
+                    : '<i class="fa-solid fa-chalkboard-user mr-1"></i>Hiện gợi ý GV';
+            }
+            renderCurrentSlide();
+        }
+
+        function togglePresentMode() {
+            const shell = document.getElementById('studio-output-shell');
+            const exitBtn = document.getElementById('btn-exit-present');
+            isPresentMode = !isPresentMode;
+            if (isPresentMode) {
+                switchOutputTab('slides');
+                shell.classList.add('present-fullscreen');
+                if (exitBtn) exitBtn.classList.remove('hidden');
+            } else {
+                shell.classList.remove('present-fullscreen');
+                if (exitBtn) exitBtn.classList.add('hidden');
+            }
+        }
+
+        function awardStudioStar() {
+            studioStars = studioStars < 10 ? studioStars + 1 : 1;
+            speakText('Awesome! High five! You get a star!', 0.92);
+            showToast(`Tuyệt vời! Tặng +1 Sao thưởng (${studioStars}/10 ⭐)`);
+            renderCurrentSlide();
+        }
+
+        function toggleStudioLego(i) {
+            speakStructureByIdx(i);
+            legoHiddenIdx = (legoHiddenIdx === i) ? -1 : i;
+            renderCurrentSlide();
+        }
+
+        function hideRandomStudioCard() {
+            speakText('Close your eyes! What is missing?', 0.9);
+            const maxCards = Math.min(6, currentLesson?.vocab?.length || 4);
+            missingHiddenIdx = Math.floor(Math.random() * maxCards);
+            renderCurrentSlide();
+        }
+
+        function revealStudioCards() { missingHiddenIdx = -1; renderCurrentSlide(); }
+        function toggleSlideHints() { hideHintsFlag = !hideHintsFlag; renderCurrentSlide(); }
+
+        function toggleFillBlank(key) {
+            fillRevealedMap[key] = !fillRevealedMap[key];
+            renderCurrentSlide();
+        }
+
+        function revealAllFillBlanks(slideId, count) {
+            for (let i = 0; i < count; i++) fillRevealedMap[`${slideId}_${i}`] = true;
+            renderCurrentSlide();
+        }
+
+        function pickStudioQuiz(qid, isCorrect) {
+            if (isCorrect) {
+                quizPickedState[qid] = true;
+                showToast('Chính xác! +20 XP VipeSpeak-Arena 🏆');
+                renderCurrentSlide();
+            } else {
+                showToast('Chưa đúng, thử chọn lại nhé! 💡', 'info');
+            }
+        }
+
+        // Đồng hồ bấm giờ
+        function formatClock(sec) {
+            const m = Math.floor(sec / 60);
+            const s = sec % 60;
+            return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+        }
+
+        function stopStudioTimer() {
+            if (timerIntervalId) { clearInterval(timerIntervalId); timerIntervalId = null; }
+            timerRunning = false;
+            const btn = document.getElementById('studio-timer-btn');
+            if (btn) btn.textContent = 'Chạy';
+        }
+
+        function toggleStudioTimer() {
+            if (timerRunning) { stopStudioTimer(); return; }
+            if (timerSeconds <= 0) timerSeconds = 60;
+            timerRunning = true;
+            const btn = document.getElementById('studio-timer-btn');
+            if (btn) btn.textContent = 'Dừng';
+            timerIntervalId = setInterval(() => {
+                timerSeconds--;
+                const disp = document.getElementById('studio-timer-display');
+                if (disp) disp.textContent = formatClock(Math.max(0, timerSeconds));
+                if (timerSeconds <= 0) {
+                    stopStudioTimer();
+                    showToast('Hết giờ! Làm tốt lắm 🎉');
+                }
+            }, 1000);
+        }
+
+        function resetStudioTimer(sec) {
+            stopStudioTimer();
+            timerSeconds = sec || 60;
+            const disp = document.getElementById('studio-timer-display');
+            if (disp) disp.textContent = formatClock(timerSeconds);
+        }
+
+        function copyZaloSummary() {
+            copyTextSafe(document.getElementById('export-zalo-text')?.value || '', 'Đã copy Báo cáo Zalo!');
+        }
+
+        function copyLessonJson() {
+            if (!currentLesson) return;
+            copyTextSafe(JSON.stringify(currentLesson, null, 2), 'Đã copy JSON bài giảng!');
+        }
+
+        function downloadLessonJson() {
+            if (!currentLesson) return;
+            const blob = new Blob([JSON.stringify(currentLesson, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `IC-Dalat-Lesson-${currentLesson.programId}-${currentLesson.duration}p.json`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+            showToast('Đã tải tệp bài giảng .json về máy!');
+        }
+
+        function copyAiMasterPrompt() {
+            const L = currentLesson;
+            const prompt = `Bạn là chuyên gia thiết kế giáo án 4E của Anh ngữ IC Dalat (Since 2013).\nHãy tạo dữ liệu JSON cho bài giảng "${L.programLabel}", chủ đề "${L.topic}", mục tiêu "${L.target}", thời lượng ${L.duration} phút.\nTrả về duy nhất 1 khối JSON gồm: {"programId":"${L.programId}","topic":"...","target":"...","focus":"...","vocab":[{"emoji":"...","word":"...","ipa":"...","meaning":"..."}],"structures":["...","...","..."],"task":"...","pitfall":"..."}.\nCung cấp 6 từ vựng sát đề thi/giáo trình để đủ cho buổi 90 phút, đảm bảo học viên nói >60%.`;
+            copyTextSafe(prompt, 'Đã copy Prompt chuẩn IC Dalat! Dán vào Gemini rồi bấm "Nạp JSON".');
+        }
+
+        function openJsonImportModal() { openModal('modal-import-json'); }
+
+        function applyImportedJson() {
+            const raw = (document.getElementById('import-json-input')?.value || '').trim();
+            if (!raw) { showToast('Vui lòng dán JSON hợp lệ.', 'error'); return; }
+            try {
+                const obj = JSON.parse(raw);
+                if (obj.schemaVersion === 'ic-dalat-4e-v2' && Array.isArray(obj.slides)) {
+                    currentLesson = obj;
+                    activeProgramId = obj.programId || 'ielts';
+                    renderProgramSelector();
+                    syncFormFromLesson(obj);
+                    currentSlideIdx = 0;
+                    closeModal('modal-import-json');
+                    renderAllOutputs();
+                    showToast('Đã nạp trọn bộ bài giảng V2 (gồm cả các hoạt động tự thêm)!');
+                    return;
+                }
+                if (obj.programId && PROGRAM_PRESETS[obj.programId]) {
+                    activeProgramId = obj.programId;
+                    renderProgramSelector();
+                }
+                syncFormFromLesson(obj);
+                closeModal('modal-import-json');
+                generateLessonFromForm(true);
+            } catch (err) {
+                showToast('JSON không hợp lệ, vui lòng kiểm tra lại dấu ngoặc.', 'error');
+            }
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                if (isPresentMode) togglePresentMode();
+                ['modal-add-activity', 'modal-saved-library', 'modal-import-json', 'modal-cloud-auth', 'modal-cloud-library'].forEach(closeModal);
+            }
+            if (isPresentMode && e.key === 'ArrowRight') nextSlide();
+            if (isPresentMode && e.key === 'ArrowLeft') prevSlide();
+        });
+
+        window.addEventListener('DOMContentLoaded', () => {
+            updateSavedCountBadge();
+            switchOutputTab('slides');
+            selectProgramPreset('ielts');
+            initStudioCloudAuth();
+        });
+    </script>
+</body>
+</html>
