@@ -548,6 +548,406 @@
     <!-- ================= JAVASCRIPT ENGINE V2 ================= -->
     <script>
         // =========================================================================
+        // 1. THƯ VIỆN 8 NHÓM CHƯƠNG TRÌNH (ĐỦ DỮ LIỆU 45P & 90P)
+        // =========================================================================
+        const PROGRAM_PRESETS = {
+            preschool: {
+                id: 'preschool',
+                label: '🧸 Mầm non (4–6t)',
+                shortTag: 'Mầm non • Phonics & TPR',
+                category: 'general',
+                timerDefault: 30,
+                strategyTitle: 'Nguyên tắc 85% Hình ảnh + Vận động TPR (Không ép viết)',
+                strategyTips: [
+                    'Đổi hoạt động mỗi 3–4 phút, ưu tiên vỗ tay, chạy tìm đồ vật (Color Hunt).',
+                    'Phát âm chậm theo Phonics (bật âm đầu rõ ràng) và tặng Sao ⭐ liên tục.'
+                ],
+                sample: {
+                    topic: 'Magic Box: Cute Animals & Happy Colors',
+                    target: 'Pre-Starters / Phonics (4–6 tuổi)',
+                    focus: 'Phản xạ Nghe – Nói & Phonics /d/, /k/, /æ/, /b/',
+                    vocab: [
+                        '🐶 | Dog | /dɒɡ/ | Chó con (Woof!)',
+                        '🐱 | Cat | /kæt/ | Mèo con (Meow!)',
+                        '🍎 | Apple | /ˈæp.əl/ | Quả táo đỏ',
+                        '🔵 | Blue | /bluː/ | Màu xanh dương',
+                        '⭐ | Star | /stɑːr/ | Ngôi sao vàng',
+                        '🌸 | Flower | /ˈflaʊ.ər/ | Bông hoa xinh'
+                    ].join('\n'),
+                    structures: [
+                        'Hello! My name is Minh Anh. I am happy!',
+                        "It's a dog! Woof, woof!",
+                        'I like red apples and blue stars!'
+                    ].join('\n'),
+                    task: 'Trò chơi trốn tìm Peek-a-Boo & Color Hunt: Bé chạy tìm 1 món đồ màu xanh (Blue) trong phòng giơ lên khoe cô!',
+                    pitfall: 'Bé hay ngại nói lúc đầu hoặc quên bật âm cuối /t/ (cat), /g/ (dog) — khắc phục bằng trò chơi High-Five và đọc cường điệu.',
+                    fillText: "Hello! Look at the [dog]. It says woof! Look at the [cat]. It likes a red [apple] and a [blue] star!",
+                    readingTitle: 'Chuyện ngắn: Lucky the Puppy',
+                    readingText: 'Hello! I am Lucky. I am a happy dog. I have a cute cat friend. We love red apples and blue flowers in Da Lat!'
+                }
+            },
+            kids: {
+                id: 'kids',
+                label: '🎒 Tiểu học (7–11t)',
+                shortTag: 'Tiểu học • Cambridge YLE',
+                category: 'general',
+                timerDefault: 45,
+                strategyTitle: 'Mô hình Song kiếm hợp bích + Kể chuyện & Bảng trắng',
+                strategyTips: [
+                    "Kết hợp lắp ghép câu Lego và trò chơi trí nhớ What's Missing? để bé thuộc câu ngay tại lớp.",
+                    'Mỗi buổi có 1 nhiệm vụ đóng vai (Roleplay) để bé đạt tỷ lệ nói >60%.'
+                ],
+                sample: {
+                    topic: 'Unit 4: Little Da Lat Ambassador',
+                    target: 'Cambridge Starters / Movers (7–11 tuổi)',
+                    focus: 'Từ vựng thiên nhiên & Cấu trúc There is / because',
+                    vocab: [
+                        '🌲 | Pine forest | /paɪn ˈfɒr.ɪst/ | Rừng thông',
+                        '🌸 | Flower garden | /ˈflaʊ.ər ˈɡɑː.dən/ | Vườn hoa',
+                        '🌬️ | Cool weather | /kuːl ˈweð.ər/ | Thời tiết mát mẻ',
+                        '😌 | Peaceful | /ˈpiːs.fəl/ | Yên bình',
+                        '🏞️ | Xuan Huong Lake | /leɪk/ | Hồ Xuân Hương',
+                        '🍓 | Strawberry | /ˈstrɔː.bər.i/ | Dâu tây Đà Lạt'
+                    ].join('\n'),
+                    structures: [
+                        'Welcome to Da Lat!',
+                        'There is a pine forest and a flower garden.',
+                        'I love Da Lat because it is cool and peaceful!'
+                    ].join('\n'),
+                    task: 'Đóng vai Đại sứ nhí Đà Lạt giới thiệu 2 địa điểm nổi tiếng cho du khách nước ngoài (Teacher Oliver).',
+                    pitfall: 'Hay nuốt âm cuối /st/ trong "forest" và /l/ trong "cool, peaceful"; hay nhầm There is / There are.',
+                    fillText: 'Welcome to Da Lat! There is a green [pine forest] and a colorful [flower garden]. I love Da Lat because it has [cool weather] and feels very [peaceful]!',
+                    readingTitle: 'Đọc ngắn: A Weekend in Da Lat',
+                    readingText: 'Last Sunday, Minh Anh visited Da Lat with her family. There was a big flower garden near Xuan Huong Lake. They picked sweet strawberries and enjoyed the cool, peaceful weather.'
+                }
+            },
+            teens: {
+                id: 'teens',
+                label: '🚀 Teens (12–17t)',
+                shortTag: 'Teens • KET/PET & Debate',
+                category: 'general',
+                timerDefault: 60,
+                strategyTitle: 'Tư duy Phản biện & Tranh biện 60 giây (Hot Seat Debate)',
+                strategyTips: [
+                    'Chia 2 phe Ủng hộ (For) – Phản biện (Against), dùng từ nối học thuật để mở rộng câu trả lời.',
+                    'Chữa lỗi sai dịch từng chữ (word-by-word) sang cụm từ tự nhiên.'
+                ],
+                sample: {
+                    topic: 'Technology & AI in Modern Classrooms',
+                    target: 'Cambridge PET / B1+ (12–17 tuổi)',
+                    focus: 'Speaking Debate 60s & Conditionals Type 1–2',
+                    vocab: [
+                        '🤖 | Artificial intelligence | /ˌɑː.tɪ.fɪʃ.əl/ | Trí tuệ nhân tạo',
+                        '⚡ | Instant feedback | /ˈɪn.stənt/ | Phản hồi tức thì',
+                        '🧠 | Critical thinking | /ˈkrɪt.ɪ.kəl/ | Tư duy phản biện',
+                        '🛤️ | Shortcut | /ˈʃɔːt.kʌt/ | Đường tắt (lạm dụng)',
+                        '🔍 | Fact-check | /fækt tʃek/ | Kiểm chứng thông tin',
+                        '⚖️ | Responsible use | /rɪˈspɒn.sə.bəl/ | Sử dụng có trách nhiệm'
+                    ].join('\n'),
+                    structures: [
+                        'From my perspective, AI helps students learn more effectively.',
+                        'On the other hand, relying too much on AI may reduce critical thinking.',
+                        'If students used AI as a tutor rather than a shortcut, they would improve faster.'
+                    ].join('\n'),
+                    task: 'Tranh biện 60 giây: "Should students be allowed to use AI tools for homework?" — Nêu ít nhất 2 lý do + 1 ví dụ.',
+                    pitfall: 'Thường nói "I very like..." (sai ngữ pháp) hoặc quên chia quá khứ đơn trong mệnh đề If loại 2.',
+                    fillText: 'From my perspective, [artificial intelligence] provides [instant feedback]. However, if students use it as a [shortcut], it can harm their [critical thinking].',
+                    readingTitle: 'Bài đọc: AI as a Study Partner',
+                    readingText: 'Many teenagers today use AI tools to check grammar and brainstorm ideas. While instant feedback saves time, teachers remind students to fact-check answers and protect their own critical thinking skills.'
+                }
+            },
+            adults: {
+                id: 'adults',
+                label: '💼 Adults (18+)',
+                shortTag: 'Adults • Công sở & Du lịch',
+                category: 'general',
+                timerDefault: 60,
+                strategyTitle: 'Thực chiến Tình huống (Executive Roleplay & Shadowing)',
+                strategyTips: [
+                    'Tập trung giao tiếp tự nhiên, lịch sự trong công sở và du lịch – khách sạn (đặc thù Đà Lạt).',
+                    'Cho học viên mang chính tình huống công việc thật vào thực hành.'
+                ],
+                sample: {
+                    topic: 'Welcoming International Partners & Hospitality',
+                    target: 'Giao tiếp Công sở & Du lịch (A2+ – B2)',
+                    focus: 'Business Small Talk, Presenting Itinerary & Politeness',
+                    vocab: [
+                        '🤝 | Delighted | /dɪˈlaɪ.tɪd/ | Rất hân hạnh, vui mừng',
+                        '🗺️ | Itinerary | /aɪˈtɪn.ər.ər.i/ | Lịch trình tham quan/công tác',
+                        '☕ | Specialty coffee | /ˈspeʃ.əl.ti/ | Cà phê đặc sản địa phương',
+                        '🛎️ | Hospitality | /ˌhɒs.pɪˈtæl.ə.ti/ | Sự hiếu khách / Ngành dịch vụ',
+                        '✅ | Resolve promptly | /rɪˈzɒlv/ | Xử lý kịp thời',
+                        '🌿 | Local experience | /ɪkˈspɪə.ri.əns/ | Trải nghiệm bản địa'
+                    ].join('\n'),
+                    structures: [
+                        'We would be delighted to welcome your team to Da Lat.',
+                        'Let me walk you through our itinerary for tomorrow morning.',
+                        'I completely understand your concern. Let me resolve this right away.'
+                    ].join('\n'),
+                    task: 'Roleplay 1-1: Đón tiếp đoàn đối tác Mỹ đến Đà Lạt, giới thiệu lịch trình ngày mai và mời thưởng thức cà phê đặc sản.',
+                    pitfall: 'Dùng câu mệnh lệnh quá trực tiếp ("You must go here") thay vì câu đề nghị lịch sự ("Would you like to...", "Let me...").',
+                    fillText: 'We are [delighted] to welcome you! Let me share our [itinerary] for tomorrow, including a tasting of Da Lat [specialty coffee] and warm local [hospitality].',
+                    readingTitle: 'Email mẫu: Partner Welcome Note',
+                    readingText: 'Dear Mr. Carter, we are delighted to host your team in Da Lat next week. Attached is your itinerary featuring a farm tour and specialty coffee tasting. Please let us know if you have any special requests.'
+                }
+            },
+            ielts: {
+                id: 'ielts',
+                label: '🎓 Luyện thi IELTS',
+                shortTag: 'IELTS • Band 5.5 – 8.0+',
+                category: 'specialized',
+                timerDefault: 120,
+                strategyTitle: 'Chiến thuật 4 Tiêu chí Giám khảo (FC • LR • GRA • PR) & Công thức PPF / PEEL',
+                strategyTips: [
+                    'Speaking Part 2: Chuẩn bị 1 phút – Nói 2 phút theo cấu trúc Past – Present – Future (PPF) hoặc 4W1H.',
+                    'Nâng cấp từ vựng Band 5.5 → 7.0+ bằng Collocations tự nhiên, tránh học thuộc lòng máy móc.'
+                ],
+                sample: {
+                    topic: 'IELTS Speaking Part 2 & 3: A Peaceful Place You Enjoy Visiting',
+                    target: 'IELTS Band 6.5 – 7.5 (Academic / General)',
+                    focus: 'Speaking Part 2 (2-Min Cue Card) + Lexical Resource Band 7+',
+                    vocab: [
+                        '🌿 | Tranquil atmosphere | /ˈtræŋ.kwɪl/ | Không gian thanh bình (Band 7+)',
+                        '⛰️ | Breathtaking scenery | /ˈbreθ.teɪ.kɪŋ/ | Phong cảnh ngoạn mục',
+                        '🧘 | Unwind and recharge | /ʌnˈwaɪnd/ | Thư giãn & nạp lại năng lượng',
+                        '🏙️ | Hustle and bustle | /ˈhʌs.əl/ | Sự xô bồ, nhộn nhịp phố thị',
+                        '🌲 | Lush pine hills | /lʌʃ paɪn hɪlz/ | Những đồi thông xanh mướt',
+                        '✨ | Sense of serenity | /səˈren.ə.ti/ | Cảm giác bình yên sâu lắng'
+                    ].join('\n'),
+                    structures: [
+                        'Whenever I want to escape the hustle and bustle of city life, I head straight to...',
+                        'What strikes me most about this place is its tranquil atmosphere and breathtaking scenery.',
+                        'Not only does it help me unwind and recharge, but it also inspires my creativity.'
+                    ].join('\n'),
+                    task: 'IELTS Cue Card (1p chuẩn bị + 2p nói): Describe a peaceful place in your hometown (e.g., Xuan Huong Lake / Da Lat) where you like to relax. Explain where it is, what you do there, and why you love it.',
+                    pitfall: 'Lặp lại từ "very beautiful / very good" quá nhiều (kéo điểm LR xuống 5.5) và thiếu cấu trúc đảo ngữ / câu phức.',
+                    fillText: 'To escape the [hustle and bustle] of city life, I love visiting the pine hills in Da Lat. Its [tranquil atmosphere] and [breathtaking scenery] allow me to [unwind and recharge].',
+                    readingTitle: 'Bài mẫu Band 7.5: Speaking Part 2 Excerpt',
+                    readingText: 'Whenever I feel overwhelmed by work, I escape the hustle and bustle by heading to a quiet hillside overlooking Xuan Huong Lake. Not only does the tranquil atmosphere help me unwind and recharge, but the breathtaking scenery also gives me a deep sense of serenity.'
+                }
+            },
+            toeic: {
+                id: 'toeic',
+                label: '📊 Luyện thi TOEIC',
+                shortTag: 'TOEIC • 450 – 900+ (L&R / SW)',
+                category: 'specialized',
+                timerDefault: 45,
+                strategyTitle: 'Kỹ thuật Quét từ khóa, Nhận diện Bẫy (Distractors) & Từ loại Part 5–7',
+                strategyTips: [
+                    'Part 5: Xác định từ loại (Danh – Động – Tính – Trạng) quanh chỗ trống trong 15 giây trước khi dịch nghĩa.',
+                    'Part 3/4/7: Đọc trước câu hỏi, gạch chân từ đồng nghĩa (Paraphrasing) — tuyệt đối không chọn bừa từ nghe giống y hệt.'
+                ],
+                sample: {
+                    topic: 'TOEIC Business: Office Schedules, Meetings & Part 5 Traps',
+                    target: 'TOEIC 650 – 800+ (Sinh viên & Người đi làm)',
+                    focus: 'Business Vocab, Part 5 Word Forms & Part 7 Paraphrasing',
+                    vocab: [
+                        '📅 | Reschedule (v) | /ˌriːˈʃed.juːl/ | Dời lịch, sắp xếp lại lịch',
+                        '✅ | Mandatory (adj) | /ˈmæn.də.tər.i/ | Bắt buộc (= compulsory)',
+                        '📩 | Promptly (adv) | /ˈprɒmpt.li/ | Nhanh chóng, kịp thời',
+                        '🏢 | Headquarters (n) | /ˌhedˈkwɔː.təz/ | Trụ sở chính (luôn có s)',
+                        '📋 | Quarterly briefing | /ˈkwɔː.təl.i/ | Cuộc họp giao ban quý',
+                        '🧾 | Expense report | /ɪkˈspens/ | Báo cáo chi phí'
+                    ].join('\n'),
+                    structures: [
+                        "Attendance at tomorrow's quarterly briefing is mandatory for all branch managers.",
+                        'Due to unforeseen circumstances, the client meeting has been rescheduled to Friday.',
+                        'Please submit the expense report promptly so that the finance team can process it.'
+                    ].join('\n'),
+                    task: 'TOEIC Speed Drill (45s): Đọc thông báo nội bộ về việc đổi lịch họp chi nhánh, trả lời 3 câu hỏi tìm từ đồng nghĩa (Paraphrase) và xác định đúng từ loại.',
+                    pitfall: 'Hay bị bẫy bởi từ đồng âm/gần nghĩa (VD: "considerable" vs "considerate") và quên trạng từ đứng trước tính từ/phân từ.',
+                    fillText: 'All staff at our [headquarters] must attend the [mandatory] briefing. Because the meeting was [rescheduled], please submit your forms [promptly].',
+                    readingTitle: 'TOEIC Part 7 Memo: Schedule Update',
+                    readingText: 'MEMO: Due to a system upgrade at headquarters, tomorrow morning’s mandatory briefing has been rescheduled to Thursday at 10:00 A.M. All branch supervisors are requested to submit their quarterly expense reports promptly by Wednesday afternoon.'
+                }
+            },
+            toefl: {
+                id: 'toefl',
+                label: '🌎 Luyện thi TOEFL iBT',
+                shortTag: 'TOEFL iBT • 80 – 110+ (Academic)',
+                category: 'specialized',
+                timerDefault: 60,
+                strategyTitle: 'Tư duy Học thuật (Academic Note-taking & Integrated Speaking/Writing)',
+                strategyTips: [
+                    'Speaking Task 2–4: Ghi chú nhanh theo 2 cột (Reading Main Point vs. Lecture Examples/Contrast).',
+                    'Dùng mẫu câu dẫn nguồn học thuật (The professor illustrates this concept by...) trong khung thời gian 45–60 giây.'
+                ],
+                sample: {
+                    topic: 'TOEFL iBT Speaking Task 3: Urban Green Spaces & Microclimates',
+                    target: 'TOEFL iBT 90 – 105+ (Du học Mỹ / Học bổng)',
+                    focus: 'Academic Integrated Speaking (Reading + Lecture Synthesis)',
+                    vocab: [
+                        '🌳 | Microclimate (n) | /ˈmaɪ.krəʊ.klaɪ.mət/ | Tiểu khí hậu cục bộ',
+                        '📉 | Mitigate (v) | /ˈmɪt.ɪ.ɡeɪt/ | Giảm nhẹ, làm dịu bớt',
+                        '📊 | Empirical evidence | /ɪmˈpɪr.ɪ.kəl/ | Bằng chứng thực nghiệm',
+                        '🔄 | Counteract (v) | /ˌkaʊn.tərˈækt/ | Chống lại, trung hòa tác động',
+                        '🌡️ | Heat island effect | /hiːt ˈaɪ.lənd/ | Hiệu ứng đảo nhiệt đô thị',
+                        '🎓 | Reinforce (v) | /ˌriː.ɪnˈfɔːs/ | Củng cố, chứng minh thêm'
+                    ].join('\n'),
+                    structures: [
+                        'According to the reading passage, urban green spaces help mitigate extreme heat.',
+                        'To illustrate this concept, the professor provides two specific examples from highland cities.',
+                        'In conclusion, the lecture reinforces the reading by presenting clear empirical evidence.'
+                    ].join('\n'),
+                    task: 'TOEFL Integrated Task (30s chuẩn bị + 60s nói): Tóm tắt khái niệm "Microclimate" từ đoạn đọc ngắn và liên hệ với ví dụ về rừng thông Đà Lạt trong bài giảng của giáo sư.',
+                    pitfall: 'Kể lể quá dài phần Reading (quá 15s) khiến không kịp trình bày hết 2 ví dụ quan trọng của phần Lecture.',
+                    fillText: 'Urban forests create a cooler [microclimate] that helps [mitigate] rising temperatures. The professor provides [empirical evidence] showing how pine trees [counteract] urban heat.',
+                    readingTitle: 'Academic Reading Passage (45s Read)',
+                    readingText: 'Urban green spaces play a vital role in regulating local microclimates. Through shade and evapotranspiration, dense tree canopies mitigate the urban heat island effect and counteract extreme temperature spikes in densely populated areas.'
+                }
+            },
+            school: {
+                id: 'school',
+                label: '🏫 Hỗ trợ Giáo trình trên trường',
+                shortTag: 'SGK GDPT 2018 • Global Success / Friends Plus',
+                category: 'school',
+                timerDefault: 60,
+                strategyTitle: 'Bám sát SGK trên trường + Luyện đề 15p / Giữa kỳ / Tuyển sinh 10 & THPT QG',
+                strategyTips: [
+                    'Hệ thống hóa công thức Ngữ pháp trọng tâm của Unit trong 5 phút bằng sơ đồ dễ nhớ.',
+                    'Biến bài tập khô khan trong SGK thành trò chơi săn bẫy trắc nghiệm & luyện nói theo đúng chủ đề Unit.'
+                ],
+                sample: {
+                    topic: 'SGK Tiếng Anh 9 (Global Success) — Unit 4: Remembering the Past',
+                    target: 'Điểm 9–10 trên trường & Ôn thi Tuyển sinh lớp 10',
+                    focus: 'Past Continuous, Wish + Past Simple & Viết lại câu thi vào 10',
+                    vocab: [
+                        '🏛️ | Heritage (n) | /ˈher.ɪ.tɪdʒ/ | Di sản văn hóa/lịch sử',
+                        '🕰️ | Preserve (v) | /prɪˈzɜːv/ | Bảo tồn, gìn giữ',
+                        '🍲 | Traditional cuisine | /kwɪˈziːn/ | Ẩm thực truyền thống',
+                        '👴 | Generation (n) | /ˌdʒen.əˈreɪ.ʃən/ | Thế hệ',
+                        '🏡 | Ancient structure | /ˈeɪn.ʃənt/ | Công trình cổ xưa',
+                        '📜 | Custom (n) | /ˈkʌs.təm/ | Phong tục tập quán'
+                    ].join('\n'),
+                    structures: [
+                        'While my grandparents were living in Da Lat, they built a small wooden house. (Past Continuous + Past Simple)',
+                        'I wish I had more time to learn about our local heritage. (Wish + S + V2/ed)',
+                        'We should preserve traditional values for future generations.'
+                    ].join('\n'),
+                    task: 'Chinh phục đề kiểm tra 15 phút trên lớp: Hoàn thành 3 câu trắc nghiệm bẫy thì Quá khứ tiếp diễn / Wish và nói 4 câu giới thiệu 1 nét đẹp truyền thống địa phương.',
+                    pitfall: 'Nhầm lẫn giữa "When + Quá khứ đơn" và "While + Quá khứ tiếp diễn"; quên lùi thì động từ sau "I wish..." (viết nhầm "I wish I have").',
+                    fillText: 'While we [were visiting] the old village, we tasted [traditional cuisine]. I wish I [had] more time to help [preserve] our local heritage.',
+                    readingTitle: 'Đọc hiểu bám sát SGK Tiếng Anh 9 — Unit 4',
+                    readingText: 'Preserving local heritage connects the younger generation with the past. While our grandparents were growing up, families often gathered to cook traditional cuisine and share stories about ancient customs.'
+                }
+            }
+        };
+
+        // =========================================================================
+        // 2. KHO 8 MẪU HOẠT ĐỘNG LINH HOẠT (+ THÊM HOẠT ĐỘNG 1 CHẠM)
+        // =========================================================================
+        const ACTIVITY_TEMPLATES = {
+            energizer: {
+                id: 'energizer',
+                icon: '🎲',
+                label: 'Game / Energizer',
+                short: 'Khuấy động 5p',
+                defaultTitle: 'Mini-Game Khuấy động & Nạp năng lượng',
+                defaultStage: 'BREAK',
+                defaultMinutes: 5,
+                defaultCue: 'Cho cả lớp đứng dậy vận động nhẹ hoặc chơi nhanh 1 vòng game để giữ tập trung cho Tiết 2.',
+                fields: [
+                    { id: 'prompt', label: 'Luật chơi / Khẩu lệnh ngắn', type: 'textarea', defaultVal: 'Simon Says / 2 Truths & 1 Lie: Mỗi học viên nói nhanh 1 câu dùng từ khóa vừa học!' }
+                ]
+            },
+            fillblanks: {
+                id: 'fillblanks',
+                icon: '✍️',
+                label: 'Điền từ [chỗ trống]',
+                short: 'Tự che đáp án',
+                defaultTitle: 'Bài tập Điền từ vào chỗ trống (Fill-in-the-Blanks)',
+                defaultStage: 'E2',
+                defaultMinutes: 8,
+                defaultCue: 'Đặt từ cần ẩn trong dấu [ngoặc vuông]. Khi dạy, bấm từng ô để bật đáp án.',
+                fields: [
+                    { id: 'passage', label: 'Đoạn câu (bọc đáp án trong dấu [ngoặc vuông])', type: 'textarea', defaultVal: 'I love [Da Lat] because the weather is [cool] and the pine forest is very [peaceful].' }
+                ]
+            },
+            reading: {
+                id: 'reading',
+                icon: '📖',
+                label: 'Đọc hiểu & Nghe',
+                short: 'Đoạn văn + Câu hỏi',
+                defaultTitle: 'Đọc hiểu & Phân tích Ngữ cảnh',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultCue: 'Bấm nút Nghe đọc đoạn văn hoặc mời học viên đọc luân phiên từng câu rồi trả lời câu hỏi.',
+                fields: [
+                    { id: 'passage', label: 'Đoạn văn tiếng Anh', type: 'textarea', defaultVal: 'Da Lat is famous for its pine forests, flower gardens, and specialty coffee. Visitors love coming here to unwind and enjoy the cool weather.' },
+                    { id: 'questions', label: 'Câu hỏi kiểm tra hiểu (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is Da Lat famous for?\n2. Why do visitors love coming to Da Lat?' }
+                ]
+            },
+            debate: {
+                id: 'debate',
+                icon: '⚔️',
+                label: 'Tranh biện 2 phe',
+                short: 'For vs. Against',
+                defaultTitle: 'Tranh biện nhanh 60 giây (Debate Arena)',
+                defaultStage: 'E3',
+                defaultMinutes: 12,
+                defaultCue: 'Chia 2 phe Ủng hộ / Phản biện, bấm đồng hồ 1p hoặc 2p trên góc phải.',
+                fields: [
+                    { id: 'motion', label: 'Chủ đề tranh biện (Debate Motion)', type: 'text', defaultVal: 'Online learning is more effective than traditional classrooms.' },
+                    { id: 'forPoints', label: 'Ý gợi ý phe Ủng hộ (FOR — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Saves travel time and offers flexible schedules\nAccess to international teachers worldwide' },
+                    { id: 'againstPoints', label: 'Ý gợi ý phe Phản biện (AGAINST — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Easy to get distracted at home\nLess face-to-face social interaction' }
+                ]
+            },
+            whiteboard: {
+                id: 'whiteboard',
+                icon: '🎨',
+                label: 'Bảng trắng vẽ tay',
+                short: 'Drawing / Mindmap',
+                defaultTitle: 'Bảng trắng Tương tác (Drawing / Mindmap)',
+                defaultStage: 'E3',
+                defaultMinutes: 8,
+                defaultCue: 'Vẽ sơ đồ tư duy (Mindmap) hoặc cho học viên vẽ theo lệnh nghe (Drawing Dictation).',
+                fields: [
+                    { id: 'prompt', label: 'Yêu cầu vẽ / Ghi chú trên bảng', type: 'text', defaultVal: 'Cùng nhau vẽ Mindmap 4 nhánh tổng hợp từ vựng & cấu trúc của bài hôm nay!' }
+                ]
+            },
+            discussion: {
+                id: 'discussion',
+                icon: '🗣️',
+                label: 'Thảo luận cặp/nhóm',
+                short: 'Pair Work >60% STT',
+                defaultTitle: 'Thảo luận Cặp / Nhóm nhỏ (Pair Work)',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultCue: 'Cho học viên hỏi – đáp theo cặp trong 5 phút rồi trình bày lại câu trả lời của bạn mình.',
+                fields: [
+                    { id: 'questions', label: 'Danh sách câu hỏi thảo luận (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is your favorite place to relax on weekends?\n2. Who do you usually go with and what do you do there?\n3. Would you recommend this place to a foreign visitor?' }
+                ]
+            },
+            resource: {
+                id: 'resource',
+                icon: '🎬',
+                label: 'Link Video / Game',
+                short: 'YouTube / Arena',
+                defaultTitle: 'Tài nguyên mở rộng (YouTube / VipeSpeak-Arena)',
+                defaultStage: 'E4',
+                defaultMinutes: 8,
+                defaultCue: 'Mở link video ngắn hoặc đấu trường VipeSpeak-Arena để học viên thi đua nhận XP.',
+                fields: [
+                    { id: 'url', label: 'Đường dẫn (URL)', type: 'text', defaultVal: 'https://arena.icdalat.edu.vn' },
+                    { id: 'prompt', label: 'Hướng dẫn nhiệm vụ khi xem/chơi', type: 'textarea', defaultVal: 'Mở VipeSpeak-Arena chơi nhanh 1 vòng từ vựng chủ đề hôm nay để tích +50 XP!' }
+                ]
+            },
+            custom: {
+                id: 'custom',
+                icon: '📝',
+                label: 'Slide tự do',
+                short: 'Ghi chú / Đề bài',
+                defaultTitle: 'Hoạt động bổ sung của Giáo viên',
+                defaultStage: 'E3',
+                defaultMinutes: 10,
+                defaultCue: 'Tùy chỉnh linh hoạt theo nhu cầu thực tế của lớp học.',
+                fields: [
+                    { id: 'content', label: 'Nội dung hiển thị trên Slide', type: 'textarea', defaultVal: 'Nhập đề bài tập, ghi chú ngữ pháp hoặc hướng dẫn dự án riêng của bạn tại đây...' }
+                ]
+            }
+        };
+
+        // =========================================================================
         // 3. TRẠNG THÁI ỨNG DỤNG STUDIO V2 & KẾT NỐI SUPABASE
         // =========================================================================
         const LIBRARY_STORAGE_KEY = 'ic_dalat_studio_library_v2';
@@ -1903,6 +2303,14 @@
 
             const email = document.getElementById('studio-login-email').value.trim().toLowerCase();
             const password = document.getElementById('studio-login-password').value;
+
+            // Cảnh báo nhanh lỗi gõ dư dấu chấm trước "@" (VD: diem.gv.@icdalat.vn)
+            if (email.includes('.@')) {
+                const suggested = email.replace(/\.+@/g, '@');
+                errEl.textContent = `Email bị dư dấu chấm trước "@"! Hãy sửa lại thành: ${suggested}`;
+                errEl.classList.remove('hidden');
+                return;
+            }
 
             errEl.classList.add('hidden');
             btn.disabled = true;
