@@ -172,6 +172,52 @@
                     </div>
                 </div>
 
+                <!-- 4–8 Từ vựng / Cụm từ khóa -->
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <label for="inp-vocab" class="block text-xs font-bold text-slate-700">Từ vựng / Cụm từ khóa (4–8 dòng)</label>
+                        <span class="text-[10px] text-slate-400">Emoji | Từ | Phiên âm | Nghĩa</span>
+                    </div>
+                    <textarea id="inp-vocab" rows="4" class="w-full px-3.5 py-2 text-xs font-mono border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                </div>
+
+                <!-- 3–5 Mẫu câu / Công thức chiến thuật -->
+                <div>
+                    <label for="inp-structures" class="block text-xs font-bold text-slate-700 mb-1">Mẫu câu / Công thức trọng tâm (mỗi dòng 1 câu)</label>
+                    <textarea id="inp-structures" rows="3" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                </div>
+
+                <!-- Nhiệm vụ thực chiến -->
+                <div>
+                    <label for="inp-task" class="block text-xs font-bold text-slate-700 mb-1">Nhiệm vụ thực chiến (Roleplay / Đề thi / Bài tập SGK)</label>
+                    <textarea id="inp-task" rows="2" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500 leading-relaxed"></textarea>
+                </div>
+
+                <!-- Lỗi học viên Việt Nam hay mắc -->
+                <div>
+                    <label for="inp-pitfall" class="block text-xs font-bold text-slate-700 mb-1">Lỗi học viên Việt Nam hay mắc cần sửa</label>
+                    <input type="text" id="inp-pitfall" class="w-full px-3.5 py-2 text-xs border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                </div>
+
+                <!-- Chuẩn Sư phạm IC Dalat -->
+                <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 space-y-2">
+                    <p class="text-[11px] font-extrabold text-slate-600 uppercase tracking-wider">Chuẩn Sư phạm IC Dalat tự động áp dụng:</p>
+                    <div class="flex flex-wrap gap-x-4 gap-y-2 text-xs text-slate-700">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="opt-dalat" checked class="w-4 h-4 rounded text-indigo-600">
+                            <span>Lồng ghép ví dụ Đà Lạt</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="opt-stt" checked class="w-4 h-4 rounded text-indigo-600">
+                            <span>Cam kết HV nói &gt;60%</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+                            <input type="checkbox" id="opt-quiz" checked class="w-4 h-4 rounded text-indigo-600">
+                            <span>Tự sinh Mini-Quiz 3 câu</span>
+                        </label>
+                    </div>
+                </div>
+
                 <button type="submit" class="w-full py-3 rounded-2xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-700 hover:to-violet-700 text-white font-extrabold text-sm shadow-md transition-all active:scale-[0.99] flex items-center justify-center gap-2">
                     <i class="fa-solid fa-wand-magic-sparkles"></i>
                     <span>Sinh lại Giáo án 4E &amp; Bộ Slide Chuẩn</span>
@@ -437,7 +483,12 @@
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-700 mb-1">Mật khẩu *</label>
-                        <input type="password" id="studio-login-password" required placeholder="••••••••" class="w-full px-3.5 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                        <div class="relative">
+                            <input type="password" id="studio-login-password" required placeholder="••••••••" class="w-full pl-3.5 pr-10 py-2.5 text-sm border border-slate-200 rounded-xl focus:outline-none focus:border-indigo-500">
+                            <button type="button" onclick="toggleStudioPasswordVis()" class="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600" title="Hiện/Ẩn mật khẩu">
+                                <i id="studio-pw-eye" class="fa-regular fa-eye"></i>
+                            </button>
+                        </div>
                     </div>
                     <p id="studio-login-err" class="hidden text-xs text-rose-600 font-semibold bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
                     <button type="submit" id="btn-studio-login-submit" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold shadow-sm">
@@ -497,426 +548,20 @@
     <!-- ================= JAVASCRIPT ENGINE V2 ================= -->
     <script>
         // =========================================================================
-        // 1. 8 NHÓM CHƯƠNG TRÌNH CHUẨN IC DALAT (ĐỦ 6 TỪ VỰNG CHO BUỔI 90 PHÚT)
+        // 3. TRẠNG THÁI ỨNG DỤNG STUDIO V2 & KẾT NỐI SUPABASE
         // =========================================================================
-        const PROGRAM_PRESETS = {
-            preschool: {
-                id: 'preschool',
-                label: '🧸 Mầm non (4–6t)',
-                shortTag: 'Mầm non • Phonics & TPR',
-                category: 'general',
-                timerDefault: 30,
-                strategyTitle: 'Nguyên tắc 85% Hình ảnh + Vận động TPR (Đổi hoạt động mỗi 4 phút)',
-                strategyTips: [
-                    'Tuyệt đối không ép bé viết; ưu tiên vỗ tay, chạy tìm đồ vật (Color Hunt) & Peek-a-Boo.',
-                    'Đọc chậm theo âm Phonics và bấm tặng Sao ⭐ liên tục để giữ sự hào hứng.'
-                ],
-                sample: {
-                    topic: 'Magic Box: Cute Animals & Happy Colors',
-                    target: 'Pre-Starters / Phonics (4–6 tuổi)',
-                    focus: 'Phản xạ Nghe – Nói & Phonics /d/, /k/, /æ/, /b/',
-                    vocab: [
-                        '🐶 | Dog | /dɒɡ/ | Chó con (Woof!)',
-                        '🐱 | Cat | /kæt/ | Mèo con (Meow!)',
-                        '🍎 | Apple | /ˈæp.əl/ | Quả táo đỏ',
-                        '🔵 | Blue | /bluː/ | Màu xanh dương',
-                        '🐰 | Rabbit | /ˈræb.ɪt/ | Thỏ con nhảy',
-                        '⭐ | Star | /stɑːr/ | Ngôi sao vàng'
-                    ].join('\n'),
-                    structures: [
-                        'Hello! My name is Minh Anh. I am happy!',
-                        "It's a dog! Woof, woof!",
-                        'I like red apples and blue stars!'
-                    ].join('\n'),
-                    task: 'Trò chơi trốn tìm Peek-a-Boo & Color Hunt: Bé chạy tìm 1 món đồ màu xanh (Blue) giơ lên khoe cô!',
-                    pitfall: 'Bé hay ngại nói lúc đầu hoặc quên bật âm cuối /t/ (cat), /g/ (dog) — khắc phục bằng High-Five và đọc cường điệu.',
-                    fillText: 'Hello! I am [happy]! Look, it is a [dog] and a red [apple]!',
-                    readingTitle: 'Mini Story: Sunny the Puppy',
-                    readingText: 'Sunny is a little dog. Sunny has a blue ball. Sunny likes red apples. Sunny is very happy!'
-                }
-            },
-            kids: {
-                id: 'kids',
-                label: '🎒 Tiểu học (7–11t)',
-                shortTag: 'Tiểu học • Cambridge YLE',
-                category: 'general',
-                timerDefault: 45,
-                strategyTitle: 'Mô hình Song kiếm hợp bích + Kể chuyện & Vẽ Bảng trắng',
-                strategyTips: [
-                    'Kết hợp lắp ghép câu Lego và trò chơi What\'s Missing? để bé thuộc câu ngay tại lớp.',
-                    'Mỗi buổi có 1 nhiệm vụ đóng vai (Roleplay) để bé đạt tỷ lệ nói >60%.'
-                ],
-                sample: {
-                    topic: 'Unit 4: Little Da Lat Ambassador',
-                    target: 'Cambridge Starters / Movers (7–11 tuổi)',
-                    focus: 'Từ vựng thiên nhiên & Cấu trúc There is / because',
-                    vocab: [
-                        '🌲 | Pine forest | /paɪn ˈfɒr.ɪst/ | Rừng thông',
-                        '🌸 | Flower garden | /ˈflaʊ.ər ˈɡɑː.dən/ | Vườn hoa',
-                        '🌬️ | Cool weather | /kuːl ˈweð.ər/ | Thời tiết mát mẻ',
-                        '😌 | Peaceful | /ˈpiːs.fəl/ | Yên bình',
-                        '🚣 | Xuan Huong Lake | /leɪk/ | Hồ Xuân Hương',
-                        '🍓 | Fresh strawberries | /ˈstrɔː.bər.iz/ | Dâu tây tươi'
-                    ].join('\n'),
-                    structures: [
-                        'Welcome to Da Lat!',
-                        'There is a pine forest and a flower garden.',
-                        'I love Da Lat because it is cool and peaceful!'
-                    ].join('\n'),
-                    task: 'Đóng vai Đại sứ nhí Đà Lạt giới thiệu 2 địa điểm nổi tiếng cho du khách nước ngoài (Teacher Oliver).',
-                    pitfall: 'Hay nuốt âm cuối /st/ trong "forest" và /l/ trong "cool, peaceful"; hay nhầm There is / There are.',
-                    fillText: 'Welcome to Da Lat! There is a big [pine forest] and a colorful [flower garden]. The weather is very [cool] and [peaceful]!',
-                    readingTitle: 'Postcard from Da Lat',
-                    readingText: 'Dear Tom, Yesterday I visited Da Lat with my family. There is a big pine forest near the lake. We ate fresh strawberries and took many photos. The weather was cool and peaceful!'
-                }
-            },
-            teens: {
-                id: 'teens',
-                label: '🚀 Teens (12–17t)',
-                shortTag: 'Teens • KET/PET & Debate',
-                category: 'general',
-                timerDefault: 60,
-                strategyTitle: 'Tư duy Phản biện & Tranh biện 60 giây (Hot Seat Debate)',
-                strategyTips: [
-                    'Chia 2 phe Ủng hộ (For) – Phản biện (Against), dùng từ nối học thuật để mở rộng câu trả lời.',
-                    'Chữa lỗi sai dịch từng chữ (word-by-word) sang cụm từ tự nhiên.'
-                ],
-                sample: {
-                    topic: 'Technology & AI in Modern Classrooms',
-                    target: 'Cambridge PET / B1+ (12–17 tuổi)',
-                    focus: 'Speaking Debate 60s & Conditionals Type 1–2',
-                    vocab: [
-                        '🤖 | Artificial intelligence | /ˌɑː.tɪ.fɪʃ.əl/ | Trí tuệ nhân tạo',
-                        '⚡ | Instant feedback | /ˈɪn.stənt/ | Phản hồi tức thì',
-                        '🧠 | Critical thinking | /ˈkrɪt.ɪ.kəl/ | Tư duy phản biện',
-                        '🛤️ | Shortcut | /ˈʃɔːt.kʌt/ | Đường tắt (lạm dụng)',
-                        '📚 | Independent learning | /ˌɪn.dɪˈpen.dənt/ | Tự học chủ động',
-                        '⚖️ | Digital balance | /ˈbæl.əns/ | Cân bằng công nghệ'
-                    ].join('\n'),
-                    structures: [
-                        'From my perspective, AI helps students learn more effectively.',
-                        'On the other hand, relying too much on AI may reduce critical thinking.',
-                        'If students used AI as a tutor rather than a shortcut, they would improve faster.'
-                    ].join('\n'),
-                    task: 'Tranh biện 60 giây: "Should students be allowed to use AI tools for homework?" — Nêu ít nhất 2 lý do + 1 ví dụ.',
-                    pitfall: 'Thường nói "I very like..." (sai ngữ pháp) hoặc quên chia quá khứ đơn trong mệnh đề If loại 2.',
-                    fillText: 'From my [perspective], AI provides [instant feedback]. However, if students used it as a [shortcut], it would harm their [critical thinking].',
-                    readingTitle: 'Short Article: AI Tutor or Shortcut?',
-                    readingText: 'Many teenagers now use AI apps to check English grammar. Teachers agree that instant feedback supports independent learning, as long as students maintain digital balance and still think for themselves.'
-                }
-            },
-            adults: {
-                id: 'adults',
-                label: '💼 Adults (18+)',
-                shortTag: 'Adults • Công sở & Du lịch',
-                category: 'general',
-                timerDefault: 60,
-                strategyTitle: 'Thực chiến Tình huống (Executive Roleplay & Shadowing)',
-                strategyTips: [
-                    'Tập trung giao tiếp tự nhiên, lịch sự trong công sở và du lịch – khách sạn (đặc thù Đà Lạt).',
-                    'Cho học viên mang chính tình huống công việc thật vào thực hành.'
-                ],
-                sample: {
-                    topic: 'Welcoming International Partners & Hospitality',
-                    target: 'Giao tiếp Công sở & Du lịch (A2+ – B2)',
-                    focus: 'Business Small Talk, Presenting Itinerary & Politeness',
-                    vocab: [
-                        '🤝 | Delighted | /dɪˈlaɪ.tɪd/ | Rất hân hạnh, vui mừng',
-                        '🗺️ | Itinerary | /aɪˈtɪn.ər.ər.i/ | Lịch trình tham quan/công tác',
-                        '☕ | Specialty coffee | /ˈspeʃ.əl.ti/ | Cà phê đặc sản địa phương',
-                        '🛎️ | Hospitality | /ˌhɒs.pɪˈtæl.ə.ti/ | Sự hiếu khách / Ngành dịch vụ',
-                        '🌟 | Room upgrade | /ˈʌp.ɡreɪd/ | Nâng hạng phòng',
-                        '✅ | Resolve promptly | /rɪˈzɒlv/ | Xử lý nhanh chóng'
-                    ].join('\n'),
-                    structures: [
-                        'We would be delighted to welcome your team to Da Lat.',
-                        'Let me walk you through our itinerary for tomorrow morning.',
-                        'I completely understand your concern. Let me resolve this right away.'
-                    ].join('\n'),
-                    task: 'Roleplay 1-1: Đón tiếp đoàn đối tác Mỹ đến Đà Lạt, giới thiệu lịch trình ngày mai và mời thưởng thức cà phê đặc sản.',
-                    pitfall: 'Dùng câu mệnh lệnh quá trực tiếp ("You must go here") thay vì câu đề nghị lịch sự ("Would you like to...", "Let me...").',
-                    fillText: 'We are [delighted] to welcome you to Da Lat! Let me walk you through our [itinerary], starting with local [specialty coffee].',
-                    readingTitle: 'Client Welcome Email',
-                    readingText: 'Dear Mr. Johnson, We are delighted to host your team in Da Lat this weekend. We have arranged a complimentary room upgrade and a guided tour of our specialty coffee farms.'
-                }
-            },
-            ielts: {
-                id: 'ielts',
-                label: '🎓 Luyện thi IELTS',
-                shortTag: 'IELTS • Band 5.5 – 8.0+',
-                category: 'specialized',
-                timerDefault: 120,
-                strategyTitle: 'Chiến thuật 4 Tiêu chí Giám khảo (FC • LR • GRA • PR) & Công thức PPF',
-                strategyTips: [
-                    'Speaking Part 2: Chuẩn bị 1 phút – Nói 2 phút theo cấu trúc Past – Present – Future (PPF) hoặc 4W1H.',
-                    'Nâng cấp từ vựng Band 5.5 → 7.0+ bằng Collocations tự nhiên, tránh học thuộc lòng máy móc.'
-                ],
-                sample: {
-                    topic: 'IELTS Speaking Part 2 & 3: A Peaceful Place You Enjoy Visiting',
-                    target: 'IELTS Band 6.5 – 7.5 (Academic / General)',
-                    focus: 'Speaking Part 2 (2-Min Cue Card) + Lexical Resource Band 7+',
-                    vocab: [
-                        '🌿 | Tranquil atmosphere | /ˈtræŋ.kwɪl/ | Không gian thanh bình (Band 7+)',
-                        '⛰️ | Breathtaking scenery | /ˈbreθ.teɪ.kɪŋ/ | Phong cảnh ngoạn mục',
-                        '🧘 | Unwind and recharge | /ʌnˈwaɪnd/ | Thư giãn & nạp lại năng lượng',
-                        '🏙️ | Hustle and bustle | /ˈhʌs.əl/ | Sự xô bồ, nhộn nhịp phố thị',
-                        '💎 | Hidden gem | /ˈhɪd.ən dʒem/ | Địa điểm ít người biết nhưng tuyệt đẹp',
-                        '🌲 | Sense of serenity | /səˈren.ə.ti/ | Cảm giác tĩnh tại, bình yên'
-                    ].join('\n'),
-                    structures: [
-                        'Whenever I want to escape the hustle and bustle of city life, I head straight to Da Lat.',
-                        'What strikes me most about this place is its tranquil atmosphere and breathtaking scenery.',
-                        'Not only does it help me unwind and recharge, but it also inspires my creativity.'
-                    ].join('\n'),
-                    task: 'IELTS Cue Card (1p chuẩn bị + 2p nói): Describe a peaceful place in your hometown where you like to relax. Explain where it is, what you do there, and why you love it.',
-                    pitfall: 'Lặp lại từ "very beautiful / very good" quá nhiều (kéo điểm LR xuống 5.5) và thiếu cấu trúc đảo ngữ / câu phức.',
-                    fillText: 'To escape the [hustle and bustle] of modern life, I visit a [hidden gem] near Xuan Huong Lake where the [tranquil atmosphere] helps me [unwind and recharge].',
-                    readingTitle: 'Band 7.5 Sample Excerpt (Speaking Part 2)',
-                    readingText: 'One place that never fails to bring me a sense of serenity is a small pine hill overlooking Da Lat. Not only does it offer breathtaking scenery at sunrise, but it also allows me to disconnect from screens and recharge my batteries.'
-                }
-            },
-            toeic: {
-                id: 'toeic',
-                label: '📊 Luyện thi TOEIC',
-                shortTag: 'TOEIC • 450 – 900+ (L&R / SW)',
-                category: 'specialized',
-                timerDefault: 45,
-                strategyTitle: 'Kỹ thuật Quét từ khóa, Nhận diện Bẫy (Distractors) & Từ loại Part 5–7',
-                strategyTips: [
-                    'Part 5: Xác định từ loại (Danh – Động – Tính – Trạng) quanh chỗ trống trong 15 giây trước khi dịch nghĩa.',
-                    'Part 3/4/7: Đọc trước câu hỏi, gạch chân từ đồng nghĩa (Paraphrasing) — không chọn bừa từ nghe giống y hệt.'
-                ],
-                sample: {
-                    topic: 'TOEIC Business: Office Schedules, Meetings & Part 5 Traps',
-                    target: 'TOEIC 650 – 800+ (Sinh viên & Người đi làm)',
-                    focus: 'Business Vocab, Part 5 Word Forms & Part 7 Paraphrasing',
-                    vocab: [
-                        '📅 | Reschedule (v) | /ˌriːˈʃed.juːl/ | Dời lịch, sắp xếp lại lịch',
-                        '✅ | Mandatory (adj) | /ˈmæn.də.tər.i/ | Bắt buộc (= compulsory)',
-                        '📩 | Promptly (adv) | /ˈprɒmpt.li/ | Nhanh chóng, kịp thời',
-                        '🏢 | Headquarters (n) | /ˌhedˈkwɔː.təz/ | Trụ sở chính (luôn có s)',
-                        '📄 | Reimbursement (n) | /ˌriː.ɪmˈbɜːs.mənt/ | Sự hoàn trả chi phí',
-                        '⚠️ | Unforeseen (adj) | /ˌʌn.fɔːˈsiːn/ | Bất ngờ, không lường trước'
-                    ].join('\n'),
-                    structures: [
-                        "Attendance at tomorrow's quarterly briefing is mandatory for all branch managers.",
-                        'Due to unforeseen circumstances, the client meeting has been rescheduled to Friday.',
-                        'Please submit the expense report promptly so that the finance team can process reimbursement.'
-                    ].join('\n'),
-                    task: 'TOEIC Speed Drill (45s): Đọc thông báo nội bộ về việc đổi lịch họp chi nhánh, tìm 3 cụm từ đồng nghĩa (Paraphrase) và giải thích từ loại Part 5.',
-                    pitfall: 'Hay bị bẫy bởi từ gần nghĩa ("considerable" vs "considerate") và quên trạng từ đứng trước tính từ/động từ.',
-                    fillText: 'Due to [unforeseen] weather, the briefing at [headquarters] has been [rescheduled]. Attendance remains [mandatory] for all staff.',
-                    readingTitle: 'TOEIC Part 7 Memo: Quarterly Staff Briefing',
-                    readingText: 'TO: All Branch Staff | SUBJECT: Schedule Update. Please note that Friday\'s quarterly briefing has been moved to 2:00 PM at the Da Lat headquarters. Submit travel receipts promptly for full reimbursement.'
-                }
-            },
-            toefl: {
-                id: 'toefl',
-                label: '🌎 Luyện thi TOEFL iBT',
-                shortTag: 'TOEFL iBT • 80 – 110+ (Academic)',
-                category: 'specialized',
-                timerDefault: 60,
-                strategyTitle: 'Tư duy Học thuật (Academic Note-taking & Integrated Synthesis)',
-                strategyTips: [
-                    'Speaking Task 2–4: Ghi chú nhanh 2 cột (Reading Main Point vs. Lecture Examples/Contrast).',
-                    'Dùng mẫu câu dẫn nguồn học thuật (The professor illustrates this concept by...) trong đúng 60 giây.'
-                ],
-                sample: {
-                    topic: 'TOEFL iBT Speaking Task 3: Urban Green Spaces & Microclimates',
-                    target: 'TOEFL iBT 90 – 105+ (Du học Mỹ / Học bổng)',
-                    focus: 'Academic Integrated Speaking (Reading + Lecture Synthesis)',
-                    vocab: [
-                        '🌳 | Microclimate (n) | /ˈmaɪ.krəʊ.klaɪ.mət/ | Tiểu khí hậu cục bộ',
-                        '📉 | Mitigate (v) | /ˈmɪt.ɪ.ɡeɪt/ | Giảm nhẹ, làm dịu bớt',
-                        '📊 | Empirical evidence | /ɪmˈpɪr.ɪ.kəl/ | Bằng chứng thực nghiệm',
-                        '🔄 | Counteract (v) | /ˌkaʊn.tərˈækt/ | Chống lại, trung hòa tác động',
-                        '🌡️ | Urban heat island | /ˈɜː.bən/ | Hiệu ứng đảo nhiệt đô thị',
-                        '🔬 | Reinforce (v) | /ˌriː.ɪnˈfɔːs/ | Củng cố, làm vững thêm luận điểm'
-                    ].join('\n'),
-                    structures: [
-                        'According to the reading passage, urban green spaces help mitigate extreme heat.',
-                        'To illustrate this concept, the professor provides two specific examples from highland cities.',
-                        'In conclusion, the lecture reinforces the reading by presenting clear empirical evidence.'
-                    ].join('\n'),
-                    task: 'TOEFL Integrated Task (30s chuẩn bị + 60s nói): Tóm tắt khái niệm "Microclimate" từ đoạn đọc và liên hệ với ví dụ về rừng thông Đà Lạt trong bài giảng.',
-                    pitfall: 'Kể lể quá dài phần Reading (quá 15s) khiến không kịp trình bày hết 2 ví dụ quan trọng của phần Lecture.',
-                    fillText: 'According to the reading, dense parks create a cool [microclimate] that helps [mitigate] the [urban heat island] effect, which the professor [reinforces] with data.',
-                    readingTitle: 'Academic Reading Passage (45s)',
-                    readingText: 'Urban Microclimates: Large clusters of trees in highland cities create localized microclimates. Through shade and transpiration, vegetation can counteract the urban heat island effect and lower daytime temperatures by up to 4 degrees Celsius.'
-                }
-            },
-            school: {
-                id: 'school',
-                label: '🏫 Hỗ trợ Giáo trình trên trường',
-                shortTag: 'SGK GDPT 2018 • Global Success / Friends Plus',
-                category: 'school',
-                timerDefault: 60,
-                strategyTitle: 'Bám sát SGK trên trường + Săn bẫy đề 15p / Giữa kỳ / Tuyển sinh 10',
-                strategyTips: [
-                    'Hệ thống hóa công thức Ngữ pháp trọng tâm của Unit trong 5 phút bằng sơ đồ dễ nhớ.',
-                    'Biến bài tập SGK thành trò chơi Điền từ & Viết lại câu giúp học sinh đạt 9–10 điểm trên lớp.'
-                ],
-                sample: {
-                    topic: 'SGK Tiếng Anh 9 (Global Success) — Unit 4: Remembering the Past',
-                    target: 'Điểm 9–10 trên trường & Ôn thi Tuyển sinh lớp 10',
-                    focus: 'Past Continuous, Wish + Past Simple & Viết lại câu thi vào 10',
-                    vocab: [
-                        '🏛️ | Heritage (n) | /ˈher.ɪ.tɪdʒ/ | Di sản văn hóa/lịch sử',
-                        '🕰️ | Preserve (v) | /prɪˈzɜːv/ | Bảo tồn, gìn giữ',
-                        '🍲 | Traditional cuisine | /kwɪˈziːn/ | Ẩm thực truyền thống',
-                        '👴 | Generation (n) | /ˌdʒen.əˈreɪ.ʃən/ | Thế hệ',
-                        '🏯 | Monument (n) | /ˈmɒn.jə.mənt/ | Di tích, đài tưởng niệm',
-                        '📜 | Custom (n) | /ˈkʌs.təm/ | Phong tục tập quán'
-                    ].join('\n'),
-                    structures: [
-                        'While my grandparents were living in Da Lat, they built a small wooden house. (Past Continuous + Past Simple)',
-                        'I wish I had more time to learn about our local heritage. (Wish + S + V2/ed)',
-                        'We should preserve traditional customs for future generations.'
-                    ].join('\n'),
-                    task: 'Chinh phục đề kiểm tra 15 phút trên lớp: Hoàn thành bài điền từ bẫy thì Quá khứ tiếp diễn / Wish và nói 4 câu giới thiệu 1 nét đẹp truyền thống địa phương.',
-                    pitfall: 'Nhầm lẫn giữa "When + Quá khứ đơn" và "While + Quá khứ tiếp diễn"; quên lùi thì động từ sau "I wish..." (viết nhầm "I wish I have").',
-                    fillText: 'While we [were visiting] the ancient [monument], it started to rain. I wish I [had] a better camera to record our local [heritage]!',
-                    readingTitle: 'Bài đọc bám sát SGK (Global Success 9)',
-                    readingText: 'Preserving local heritage is a shared duty of every generation. In Da Lat, old French villas and traditional cuisine tell fascinating stories about how people lived in the past.'
-                }
-            }
-        };
-
-        // =========================================================================
-        // 2. KHO 8 LOẠI HOẠT ĐỘNG LINH HOẠT CHO GIÁO VIÊN TỰ THÊM
-        // =========================================================================
-        const ACTIVITY_TEMPLATES = {
-            energizer: {
-                id: 'energizer',
-                icon: '🎲',
-                label: 'Game / Energizer',
-                short: 'Phá băng / Nghỉ 5p',
-                defaultStage: 'BREAK',
-                defaultMinutes: 5,
-                defaultTitle: 'Nghỉ chuyển tiết & Mini-Game Vận động (Brain Break)',
-                defaultCue: 'Cho cả lớp đứng dậy vươn vai hoặc chơi nhanh 1 trò chơi vận động 5 phút trước khi bước vào Tiết 2!',
-                fields: [
-                    { id: 'prompt', label: 'Luật chơi / Hoạt động khuấy động', type: 'textarea', defaultVal: 'Trò chơi "Stand up if...": GV đọc các câu tiếng Anh (VD: Stand up if you love Da Lat / Stand up if you drank milk today!). Ai đúng đứng lên vỗ tay!' }
-                ]
-            },
-            fillblanks: {
-                id: 'fillblanks',
-                icon: '✍️',
-                label: 'Điền từ khuyết',
-                short: 'Tự che [đáp án]',
-                defaultStage: 'E2',
-                defaultMinutes: 10,
-                defaultTitle: 'Luyện tập Điền từ vào chỗ trống (Fill-in-the-Blanks)',
-                defaultCue: 'Đặt các từ cần che trong dấu [ngoặc vuông]. Khi trình chiếu, bấm vào từng chỗ trống để bật/tắt đáp án!',
-                fields: [
-                    { id: 'passage', label: 'Đoạn câu (đặt từ muốn che trong [ngoặc vuông])', type: 'textarea', defaultVal: 'While we [were visiting] Da Lat, we saw a [breathtaking] pine forest. I wish I [had] more time to stay there!' }
-                ]
-            },
-            reading: {
-                id: 'reading',
-                icon: '📖',
-                label: 'Đọc / Nghe hiểu',
-                short: 'Đoạn văn + Câu hỏi',
-                defaultStage: 'E3',
-                defaultMinutes: 12,
-                defaultTitle: 'Luyện Đọc hiểu & Quét từ khóa (Reading / Listening)',
-                defaultCue: 'Bấm nút Nghe đoạn văn (hoặc mời học viên đọc to) rồi trả lời các câu hỏi thảo luận bên dưới.',
-                fields: [
-                    { id: 'passage', label: 'Đoạn văn / Transcript tiếng Anh', type: 'textarea', defaultVal: 'Da Lat is known as the City of Thousand Flowers. Its cool climate and peaceful pine forests attract visitors from all over the world.' },
-                    { id: 'questions', label: 'Câu hỏi kiểm tra hiểu (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is Da Lat famous for?\n2. Why do international visitors enjoy coming here?' }
-                ]
-            },
-            debate: {
-                id: 'debate',
-                icon: '⚔️',
-                label: 'Tranh biện 2 phe',
-                short: 'For vs. Against',
-                defaultStage: 'E3',
-                defaultMinutes: 12,
-                defaultTitle: 'Tranh biện 2 phe (Hot Seat Debate)',
-                defaultCue: 'Chia lớp thành 2 đội Ủng hộ (For) và Phản biện (Against). Bấm đồng hồ 60s cho mỗi lượt phát biểu!',
-                fields: [
-                    { id: 'motion', label: 'Chủ đề tranh biện (Motion)', type: 'text', defaultVal: 'Should homework be replaced by practical projects?' },
-                    { id: 'forPoints', label: 'Gợi ý phe Ủng hộ (For — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Encourages creativity and teamwork\nReduces evening stress for students' },
-                    { id: 'againstPoints', label: 'Gợi ý phe Phản biện (Against — mỗi dòng 1 ý)', type: 'textarea', defaultVal: 'Homework reinforces grammar and exam skills\nHelps teachers check individual progress' }
-                ]
-            },
-            whiteboard: {
-                id: 'whiteboard',
-                icon: '🎨',
-                label: 'Bảng trắng vẽ',
-                short: 'Vẽ / Sơ đồ tư duy',
-                defaultStage: 'E3',
-                defaultMinutes: 10,
-                defaultTitle: 'Bảng trắng Tương tác (Drawing / Mind-Map)',
-                defaultCue: 'Dùng chuột hoặc ngón tay vẽ trực tiếp sơ đồ tư duy ngữ pháp, hoặc chơi Drawing Dictation cùng học viên!',
-                fields: [
-                    { id: 'prompt', label: 'Yêu cầu vẽ / Ghi chú trên bảng', type: 'text', defaultVal: 'Vẽ sơ đồ tư duy 4 nhánh từ vựng hoặc vẽ bức tranh theo mô tả của giáo viên!' }
-                ]
-            },
-            discussion: {
-                id: 'discussion',
-                icon: '🗣️',
-                label: 'Thảo luận cặp',
-                short: 'Pair / Group Talk',
-                defaultStage: 'E3',
-                defaultMinutes: 10,
-                defaultTitle: 'Thảo luận cặp / Nhóm nhỏ (Pair & Share)',
-                defaultCue: 'Cho học viên hỏi – đáp theo cặp trong 5 phút (bấm đồng hồ 5p), sau đó mời đại diện trình bày lại!',
-                fields: [
-                    { id: 'questions', label: 'Danh sách câu hỏi thảo luận (mỗi dòng 1 câu)', type: 'textarea', defaultVal: '1. What is your favorite memory from the past year?\n2. If you could travel anywhere tomorrow, where would you go and why?\n3. What new English habit will you practice this week?' }
-                ]
-            },
-            resource: {
-                id: 'resource',
-                icon: '🎬',
-                label: 'Link Video / Game',
-                short: 'YouTube / Arena',
-                defaultStage: 'E1',
-                defaultMinutes: 8,
-                defaultTitle: 'Tài nguyên mở rộng (Video / VipeSpeak-Arena / Kahoot)',
-                defaultCue: 'Bấm nút Mở liên kết để chiếu video ngắn hoặc tổ chức thi đấu trực tiếp trên VipeSpeak-Arena / Kahoot!',
-                fields: [
-                    { id: 'url', label: 'Đường dẫn URL (YouTube, VipeSpeak-Arena, Kahoot...)', type: 'text', defaultVal: 'https://arena.icdalat.edu.vn' },
-                    { id: 'prompt', label: 'Hướng dẫn học viên khi xem/chơi', type: 'textarea', defaultVal: 'Vào đấu trường VipeSpeak-Arena thi đua 5 câu tốc độ để tích +50 XP!' }
-                ]
-            },
-            custom: {
-                id: 'custom',
-                icon: '📝',
-                label: 'Slide tự do',
-                short: 'Tự nhập nội dung',
-                defaultStage: 'E3',
-                defaultMinutes: 10,
-                defaultTitle: 'Hoạt động bổ sung của Giáo viên',
-                defaultCue: 'Triển khai linh hoạt theo nhịp độ thực tế của lớp học.',
-                fields: [
-                    { id: 'content', label: 'Nội dung hiển thị trên Slide', type: 'textarea', defaultVal: 'Nhập câu hỏi, bài tập viết lại câu, hoặc ghi chú riêng của bạn tại đây...' }
-                ]
-            }
-        };
-
-        // =========================================================================
-        // 3. TRẠNG THÁI ỨNG DỤNG STUDIO V2
-        // =========================================================================
+        const LIBRARY_STORAGE_KEY = 'ic_dalat_studio_library_v2';
         const SUPABASE_URL = 'https://hoshkrvrebczvedmpxgz.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_K5h5BdrUOMB1wv2Wz23Yfw_pfG-wDAY';
-        const sbStudio = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
+        let sbStudio = window.supabase ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
-        let cloudUser = null;
-        let cloudProfile = null; // { role, full_name }
-        let cloudLessonsCache = [];
-        let activeCloudLibTab = 'private';
-        let currentCloudLessonId = null;
-
-        const LIBRARY_STORAGE_KEY = 'ic_dalat_lesson_studio_v2_library';
         let activeProgramId = 'ielts';
         let currentLesson = null;
         let currentSlideIdx = 0;
         let showTeacherCue = true;
         let isPresentMode = false;
         let activeOutputTab = 'slides';
-        let selectedActivityType = 'fillblanks';
+        let selectedActivityType = 'energizer';
 
         // Trạng thái tương tác trên slide
         let missingHiddenIdx = -1;
@@ -931,14 +576,21 @@
         let timerRunning = false;
         let timerIntervalId = null;
 
-        // Trạng thái Mini Whiteboard (lưu nét vẽ theo từng slideId)
-        let wbStrokesBySlide = {};
+        // Trạng thái bảng trắng mini trong slide
         let wbPenColor = '#4f46e5';
+        let wbStrokesBySlide = {};
         let wbIsDrawing = false;
         let wbCurrentStroke = null;
 
+        // Trạng thái tài khoản Cloud 2 ngăn
+        let cloudUser = null;
+        let cloudProfile = null;
+        let cloudLessonsCache = [];
+        let currentCloudLessonId = null;
+        let activeCloudLibTab = 'private';
+
         // =========================================================================
-        // 4. TIỆN ÍCH AN TOÀN (ANTI-XSS, COPY, SPEECH, TOAST)
+        // 4. TIỆN ÍCH AN TOÀN (ANTI-XSS, CLIPBOARD, SPEECH, TOAST)
         // =========================================================================
         function escapeHTML(str) {
             return String(str ?? '')
@@ -947,6 +599,24 @@
                 .replace(/>/g, '&gt;')
                 .replace(/"/g, '&quot;')
                 .replace(/'/g, '&#39;');
+        }
+
+        function getStudioSupabase() {
+            if (sbStudio) return sbStudio;
+            if (window.supabase && typeof window.supabase.createClient === 'function') {
+                sbStudio = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                return sbStudio;
+            }
+            return null;
+        }
+
+        function toggleStudioPasswordVis() {
+            const inp = document.getElementById('studio-login-password');
+            const eye = document.getElementById('studio-pw-eye');
+            if (!inp) return;
+            const showing = inp.type === 'text';
+            inp.type = showing ? 'password' : 'text';
+            if (eye) eye.className = showing ? 'fa-regular fa-eye' : 'fa-regular fa-eye-slash';
         }
 
         function showToast(msg, type = 'success') {
@@ -2143,9 +1813,10 @@
         // 11B. KẾT NỐI KHO CLOUD 2 NGĂN ĐỘC LẬP TRÊN SUPABASE (ic_lessons)
         // =========================================================================
         async function initStudioCloudAuth() {
-            if (!sbStudio) return;
+            const client = getStudioSupabase();
+            if (!client) return;
             try {
-                const { data: { session } } = await sbStudio.auth.getSession();
+                const { data: { session } } = await client.auth.getSession();
                 if (session?.user) {
                     await loadStudioCloudProfile(session.user);
                 } else {
@@ -2157,13 +1828,22 @@
         }
 
         async function loadStudioCloudProfile(user) {
+            const client = getStudioSupabase();
             cloudUser = user;
-            const { data: roleRow } = await sbStudio
-                .from('ic_user_roles')
-                .select('full_name, role, branch_id')
-                .eq('user_id', user.id)
-                .eq('is_active', true)
-                .maybeSingle();
+            let roleRow = null;
+            try {
+                if (client) {
+                    const { data } = await client
+                        .from('ic_user_roles')
+                        .select('full_name, role, branch_id')
+                        .eq('user_id', user.id)
+                        .eq('is_active', true)
+                        .maybeSingle();
+                    roleRow = data;
+                }
+            } catch (err) {
+                console.warn('Load role profile warning:', err);
+            }
 
             cloudProfile = roleRow || { full_name: user.email, role: 'teacher' };
             renderCloudAuthUI();
@@ -2209,33 +1889,55 @@
 
         async function handleStudioCloudLogin(e) {
             e.preventDefault();
-            if (!sbStudio) return;
-            const email = document.getElementById('studio-login-email').value.trim();
-            const password = document.getElementById('studio-login-password').value;
+            const client = getStudioSupabase();
             const errEl = document.getElementById('studio-login-err');
             const btn = document.getElementById('btn-studio-login-submit');
+
+            if (!client) {
+                if (errEl) {
+                    errEl.textContent = 'Chưa tải được kết nối Supabase (kiểm tra mạng rồi bấm F5 tải lại trang).';
+                    errEl.classList.remove('hidden');
+                }
+                return;
+            }
+
+            const email = document.getElementById('studio-login-email').value.trim().toLowerCase();
+            const password = document.getElementById('studio-login-password').value;
 
             errEl.classList.add('hidden');
             btn.disabled = true;
             btn.textContent = 'Đang xác thực...';
 
-            const { data, error } = await sbStudio.auth.signInWithPassword({ email, password });
-            btn.disabled = false;
-            btn.textContent = 'Đăng nhập & Mở Kho riêng';
+            try {
+                const { data, error } = await client.auth.signInWithPassword({ email, password });
+                if (error) {
+                    const msg = String(error.message || '');
+                    if (msg.toLowerCase().includes('invalid login')) {
+                        errEl.textContent = 'Sai email hoặc mật khẩu tài khoản IC Dalat. Vui lòng bấm biểu tượng con mắt để kiểm tra lại mật khẩu.';
+                    } else if (msg.toLowerCase().includes('email not confirmed')) {
+                        errEl.textContent = 'Tài khoản email này chưa được xác nhận trên Supabase (hãy bật Auto Confirm trong Supabase Auth).';
+                    } else {
+                        errEl.textContent = `Không đăng nhập được: ${msg}`;
+                    }
+                    errEl.classList.remove('hidden');
+                    return;
+                }
 
-            if (error) {
-                errEl.textContent = 'Sai email hoặc mật khẩu tài khoản IC Dalat.';
+                await loadStudioCloudProfile(data.user);
+                closeModal('modal-cloud-auth');
+                showToast(`Xin chào ${cloudProfile?.full_name}! Kho bài giảng riêng của bạn đã sẵn sàng.`);
+            } catch (err) {
+                errEl.textContent = 'Lỗi kết nối máy chủ: ' + (err?.message || 'Vui lòng thử lại.');
                 errEl.classList.remove('hidden');
-                return;
+            } finally {
+                btn.disabled = false;
+                btn.textContent = 'Đăng nhập & Mở Kho riêng';
             }
-            await loadStudioCloudProfile(data.user);
-            closeModal('modal-cloud-auth');
-            showToast(`Xin chào ${cloudProfile?.full_name}! Kho bài giảng riêng của bạn đã sẵn sàng.`);
         }
 
         async function handleStudioCloudLogout() {
-            if (!sbStudio) return;
-            await sbStudio.auth.signOut();
+            const client = getStudioSupabase();
+            if (client) await client.auth.signOut();
             cloudUser = null;
             cloudProfile = null;
             cloudLessonsCache = [];
@@ -2246,8 +1948,9 @@
         }
 
         async function fetchCloudLessons(silent = false) {
-            if (!sbStudio || !cloudUser) return;
-            const { data, error } = await sbStudio
+            const client = getStudioSupabase();
+            if (!client || !cloudUser) return;
+            const { data, error } = await client
                 .from('ic_lessons')
                 .select('*')
                 .order('updated_at', { ascending: false });
@@ -2261,7 +1964,8 @@
         }
 
         async function saveCurrentLessonToCloud() {
-            if (!sbStudio || !cloudUser) {
+            const client = getStudioSupabase();
+            if (!client || !cloudUser) {
                 openCloudAuthModal();
                 return;
             }
@@ -2297,9 +2001,9 @@
 
             let res;
             if (canUpdateExisting) {
-                res = await sbStudio.from('ic_lessons').update(payload).eq('id', currentCloudLessonId).select().single();
+                res = await client.from('ic_lessons').update(payload).eq('id', currentCloudLessonId).select().single();
             } else {
-                res = await sbStudio.from('ic_lessons').insert({ created_by: cloudUser.id, ...payload }).select().single();
+                res = await client.from('ic_lessons').insert({ created_by: cloudUser.id, ...payload }).select().single();
             }
 
             if (res.error) {
@@ -2398,13 +2102,14 @@
         }
 
         async function cloneCloudLessonToPrivate(rowId) {
+            const client = getStudioSupabase();
             const row = cloudLessonsCache.find(r => r.id === rowId);
-            if (!row || !sbStudio || !cloudUser) return;
+            if (!row || !client || !cloudUser) return;
             const clonedJson = JSON.parse(JSON.stringify(row.lesson_json));
             const newTopic = `${row.topic} (Bản riêng)`;
             clonedJson.topic = newTopic;
 
-            const { data, error } = await sbStudio.from('ic_lessons').insert({
+            const { data, error } = await client.from('ic_lessons').insert({
                 created_by: cloudUser.id,
                 author_name: cloudProfile?.full_name || cloudUser.email,
                 visibility: 'private',
@@ -2424,16 +2129,18 @@
         }
 
         async function toggleOfficialStatus(rowId, newVis) {
-            if (!sbStudio || cloudProfile?.role !== 'director') return;
-            const { error } = await sbStudio.from('ic_lessons').update({ visibility: newVis, updated_at: new Date().toISOString() }).eq('id', rowId);
+            const client = getStudioSupabase();
+            if (!client || cloudProfile?.role !== 'director') return;
+            const { error } = await client.from('ic_lessons').update({ visibility: newVis, updated_at: new Date().toISOString() }).eq('id', rowId);
             if (error) { showToast('Lỗi cập nhật trạng thái: ' + error.message, 'error'); return; }
             await fetchCloudLessons(true);
             showToast(newVis === 'official' ? 'Đã duyệt bài lên 🌟 Kho chuẩn IC Dalat!' : 'Đã chuyển bài về ngăn riêng tư.', 'info');
         }
 
         async function deleteCloudLesson(rowId) {
-            if (!sbStudio) return;
-            const { error } = await sbStudio.from('ic_lessons').delete().eq('id', rowId);
+            const client = getStudioSupabase();
+            if (!client) return;
+            const { error } = await client.from('ic_lessons').delete().eq('id', rowId);
             if (error) { showToast('Không thể xóa bài này: ' + error.message, 'error'); return; }
             if (currentCloudLessonId === rowId) currentCloudLessonId = null;
             await fetchCloudLessons(true);
